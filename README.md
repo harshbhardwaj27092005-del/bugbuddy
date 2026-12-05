@@ -5,6 +5,9 @@
 
 Built for **BUILD 4 ALL (Dec 2026)** by **Harsh Bhardwaj**.
 
+- **Live App:** https://bugbuddy.harsh08.xyz *(also at https://bugbuddy-tau.vercel.app)*
+- **Live API:** https://bugbuddy-pbnf.onrender.com/api/health
+
 ---
 
 ## Features
@@ -86,7 +89,7 @@ Copy `backend/.env.example` to `backend/.env` (never commit `.env` to Git!):
 | `ANTHROPIC_API_KEY` | Yes *(or Gemini)* | Anthropic Claude API key (`sk-ant-...`), called only from backend |
 | `CLAUDE_MODEL` | Optional | Defaults to `claude-sonnet-4-20250514` |
 | `GEMINI_API_KEY` | Optional fallback | Free Google AI Studio key used automatically if `ANTHROPIC_API_KEY` is blank |
-| `GEMINI_MODEL` | Optional | Defaults to `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Optional | Defaults to `gemini-3.6-flash` (with automatic `models.list` discovery fallback on `404`) |
 | `CORS_ORIGINS` | Yes (prod) | Comma-separated allowed frontend URLs (e.g. `https://bugbuddy.vercel.app`) |
 | `RATE_LIMIT_PER_MINUTE` | Optional | Per-IP limit on `/api/explain` (default `20`) |
 
