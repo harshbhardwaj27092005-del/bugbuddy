@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10151C">
+  <title>BugBuddy — Offline</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #10151C;
+      color: #E8EDF2;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: #1A222D;
+      border: 1px solid #2E3A48;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    h1 {
+      margin: 12px 0 8px;
+      color: #FFFFFF;
+      font-size: 1.35rem;
+    }
+    p {
+      margin: 0 0 18px;
+      color: #9AA7B5;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    a {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .primary {
+      background: #B6F04A;
+      color: #10151C;
+    }
+    .secondary {
+      border: 1.5px solid #B6F04A;
+      color: #B6F04A;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <svg width="48" height="48" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="2" y="4" width="32" height="30" rx="11" fill="#10151C" stroke="#B6F04A" stroke-width="1.8"/>
+      <rect x="7" y="10" width="22" height="18" rx="9" fill="#B6F04A"/>
+      <circle cx="13.5" cy="17.5" r="2.2" fill="#10151C"/>
+      <circle cx="22.5" cy="17.5" r="2.2" fill="#10151C"/>
+      <path d="M14.5 22.5C16 24 20 24 21.5 22.5" stroke="#10151C" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <h1>You are Offline</h1>
+    <p>
+      Internet nahi hai abhi — par BugBuddy ki <strong>Error Library</strong>, <strong>History</strong>, aur <strong>Saved</strong> tabs bina net ke bhi chal rahe hain!
+    </p>
+    <div class="actions">
+      <a href="./index.html#library" class="primary">Open Offline Error Library</a>
+      <a href="./index.html#history" class="secondary">Open Saved &amp; History</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#10151C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BugBuddy">
+  <meta name="description" content="BugBuddy — Paste any error or code snippet and understand what happened, why, how to fix it, and how to avoid it in simple Hinglish or English.">
+  <title>BugBuddy — Error Samjho, Jaldi Fix Karo</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <meta name="bugbuddy-api-base" content="">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  >
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  </noscript>
+
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <script defer src="./js/state.js"></script>
+  <script defer src="./js/db.js"></script>
+  <script defer src="./js/router.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/result.js"></script>
+  <script defer src="./js/runner.js"></script>
+  <script defer src="./js/library.js"></script>
+  <script defer src="./js/records.js"></script>
+  <script defer src="./js/input-tools.js"></script>
+  <script defer src="./js/challenge.js"></script>
+  <script defer src="./js/duck.js"></script>
+  <script defer src="./js/keyboard.js"></script>
+  <script defer src="./js/home.js"></script>
+  <script defer src="./js/app.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <div class="app-viewport">
+    <div class="app-shell">
+
+      <!-- Top Header: Mascot + Logo (Left) | Theme Toggle Chip (Right) -->
+      <header class="app-header">
+        <a href="#home" class="brand" aria-label="BugBuddy Home">
+          <svg class="brand__mascot" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect class="mascot-bg" x="2" y="4" width="32" height="30" rx="11" stroke-width="1.8"/>
+            <path class="mascot-stroke" d="M12 5L9 1.5M24 5L27 1.5" stroke-width="2" stroke-linecap="round"/>
+            <circle class="mascot-fill" cx="9" cy="1.5" r="1.4"/>
+            <circle class="mascot-fill" cx="27" cy="1.5" r="1.4"/>
+            <rect class="mascot-fill" x="7" y="10" width="22" height="18" rx="9"/>
+            <circle cx="13.5" cy="17.5" r="2.2" fill="#10151C"/>
+            <circle cx="22.5" cy="17.5" r="2.2" fill="#10151C"/>
+            <circle cx="14.1" cy="16.9" r="0.7" fill="#FFFFFF"/>
+            <circle cx="23.1" cy="16.9" r="0.7" fill="#FFFFFF"/>
+            <path d="M14.5 22.5C16 24 20 24 21.5 22.5" stroke="#10151C" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="brand__name">BugBuddy</span>
+        </a>
+
+        <div class="header-actions">
+          <button
+            id="install-pwa-btn"
+            type="button"
+            class="install-chip"
+            aria-label="Install BugBuddy app"
+            hidden
+          >
+            Install BugBuddy
+          </button>
+
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            class="theme-chip"
+            aria-pressed="false"
+            aria-label="Switch to light theme"
+          >
+            <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" stroke-linejoin="round"/>
+            </svg>
+            <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+            </svg>
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Route Views -->
+      <main id="main-content" class="app-main" tabindex="-1">
+
+        <!-- VIEW 1: HOME SCREEN -->
+        <section class="view-panel" data-view="home" aria-labelledby="home-title">
+          <div class="card hero-card">
+            <h1 id="home-title">Error se darna nahi, BugBuddy se milna hai!</h1>
+            <p class="text-muted no-margin">
+              Apna error ya code paste karo — simple Hinglish ya English mein samjho kya hua aur kaise fix karein.
+            </p>
+
+            <!-- Toggle Chip Groups -->
+            <div class="toggle-groups">
+              <div>
+                <span class="toggle-group__label" id="tone-group-label">Explanation Language</span>
+                <div class="chip-row" role="group" aria-labelledby="tone-group-label">
+                  <button
+                    type="button"
+                    class="chip chip--active"
+                    data-chip-group="tone"
+                    data-chip-value="hinglish"
+                    aria-pressed="true"
+                  >
+                    Hinglish
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-chip-group="tone"
+                    data-chip-value="english"
+                    aria-pressed="false"
+                  >
+                    English
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <span class="toggle-group__label" id="level-group-label">Detail Level</span>
+                <div class="chip-row" role="group" aria-labelledby="level-group-label">
+                  <button
+                    type="button"
+                    class="chip chip--active"
+                    data-chip-group="level"
+                    data-chip-value="beginner"
+                    aria-pressed="true"
+                  >
+                    Beginner
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-chip-group="level"
+                    data-chip-value="pro"
+                    aria-pressed="false"
+                  >
+                    Pro
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form class="card" id="home-form" novalidate onsubmit="return false;">
+            <!-- Language Selector -->
+            <div class="field">
+              <label for="language-select" class="input-label">Coding Language</label>
+              <select id="language-select" class="select-input">
+                <option value="auto">Auto-detect</option>
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="cpp">C/C++</option>
+                <option value="htmlcss">HTML/CSS</option>
+                <option value="java">Java</option>
+                <option value="sql">SQL</option>
+              </select>
+            </div>
+
+            <!-- Input Method Row -->
+            <span class="toggle-group__label method-label" id="method-group-label">Input Method</span>
+            <div class="method-row" role="group" aria-labelledby="method-group-label">
+              <button
+                type="button"
+                class="method-btn method-btn--active"
+                data-input-method="type"
+                aria-pressed="true"
+              >
+                <span>Type</span>
+                <span class="method-btn__tag">Default</span>
+              </button>
+
+              <button
+                type="button"
+                class="method-btn"
+                data-input-method="paste"
+                aria-pressed="false"
+              >
+                <span>Paste</span>
+                <span class="method-btn__tag">Clipboard</span>
+              </button>
+
+              <button
+                type="button"
+                class="method-btn"
+                data-input-method="photo"
+                aria-pressed="false"
+                aria-label="Upload or snap screenshot for OCR"
+              >
+                <span>Photo</span>
+                <span class="method-btn__tag">OCR</span>
+              </button>
+
+              <button
+                type="button"
+                class="method-btn"
+                data-input-method="voice"
+                aria-pressed="false"
+                aria-label="Speak error or code using Voice"
+              >
+                <span>Voice</span>
+                <span class="method-btn__tag">Mic</span>
+              </button>
+            </div>
+            <input id="ocr-file-input" type="file" accept="image/*" hidden>
+
+            <!-- Monospace Code / Error Input -->
+            <div class="textarea-wrap">
+              <div class="label-row">
+                <label for="error-input" class="input-label">Error ya code yahan type ya paste karo</label>
+                <button type="button" id="kb-done-btn" class="done-chip" hidden>Done</button>
+              </div>
+              <textarea
+                id="error-input"
+                class="code-textarea"
+                maxlength="10000"
+                spellcheck="false"
+                placeholder="Example: IndentationError: expected an indented block after 'for' statement"
+              ></textarea>
+
+              <div class="textarea-meta">
+                <span id="char-counter" aria-live="polite">0 / 10,000</span>
+                <button type="button" id="clear-input-btn" class="clear-link" hidden>Clear</button>
+              </div>
+            </div>
+
+            <!-- Inline Validation / Action Feedback -->
+            <div id="home-feedback" class="feedback-banner feedback-banner--info" role="status" aria-live="polite" hidden></div>
+
+            <!-- Side-by-Side Actions: Run (1fr) + Explain Error (2fr = 2x wider) -->
+            <div class="action-row">
+              <button type="button" id="run-btn" class="btn btn--secondary">Run</button>
+              <button type="button" id="explain-btn" class="btn btn--primary">
+                <span id="explain-spinner" class="spinner" aria-hidden="true" hidden></span>
+                <span id="explain-btn-text">Explain Error</span>
+              </button>
+            </div>
+            <button type="button" id="home-duck-btn" class="duck-trigger-btn">
+              Rubber Duck Chat — Baat karke bug dhundho
+            </button>
+          </form>
+
+          <!-- Daily Bug Challenge, Streak & Badges -->
+          <section class="card challenge-card" aria-labelledby="challenge-title">
+            <div class="challenge-header">
+              <div>
+                <h2 id="challenge-title" class="no-margin">Daily Bug Challenge</h2>
+                <span id="challenge-lang-tag" class="status-pill status-pill--info challenge-lang-pill">Python</span>
+              </div>
+              <div class="challenge-stats">
+                <span id="challenge-streak-pill" class="status-pill status-pill--success">0d streak</span>
+                <span id="challenge-solved-count" class="text-muted challenge-solved-count">0 solved</span>
+              </div>
+            </div>
+
+            <pre id="challenge-code" class="code-block challenge-code"></pre>
+            <div id="challenge-options" class="challenge-options" role="group" aria-label="Bug options"></div>
+            <div id="challenge-feedback" class="feedback-banner feedback-banner--success" role="status" aria-live="polite" hidden></div>
+
+            <div class="challenge-footer">
+              <div id="challenge-badges-list" class="badge-shelf" aria-label="Earned badges"></div>
+              <button type="button" id="challenge-next-btn" class="mini-btn">Next bug</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- VIEW 2: RESULT SCREEN -->
+        <section class="view-panel" data-view="result" aria-labelledby="result-meta" hidden>
+          <div id="result-empty-notice" class="card">
+            <h1>No explanation yet</h1>
+            <p class="text-muted">Paste an error or code on Home and tap Explain Error first.</p>
+            <a href="#home" class="btn btn--primary" data-route="home">Go to Home</a>
+          </div>
+
+          <div id="result-cards-wrap" class="view-panel" hidden>
+            <div class="result-topbar">
+              <button type="button" id="result-back-btn" class="btn btn--secondary btn--compact" aria-label="Back to Home">
+                Back
+              </button>
+              <div class="result-topbar__right">
+                <button type="button" id="result-duck-btn" class="mini-btn" aria-label="Discuss bug in Rubber Duck chat">
+                  Ask Duck
+                </button>
+                <button type="button" id="result-share-btn" class="mini-btn" aria-label="Copy shareable fix link">
+                  Share link
+                </button>
+                <button type="button" id="result-export-md-btn" class="mini-btn" aria-label="Export report as Markdown">
+                  Export .md
+                </button>
+                <button type="button" id="result-export-pdf-btn" class="mini-btn" aria-label="Export report as PDF">
+                  Export PDF
+                </button>
+                <button type="button" id="result-save-btn" class="chip chip--compact" aria-pressed="false">
+                  Save
+                </button>
+              </div>
+            </div>
+
+            <div class="print-only-header">
+              <strong>BugBuddy Fix Report</strong>
+            </div>
+
+            <p id="result-meta" class="result-meta"></p>
+
+            <!-- Card 1: What happened? (White heading) -->
+            <article class="card" aria-labelledby="result-what-title">
+              <h2 id="result-what-title" class="card-title card-title--white">Kya hua?</h2>
+              <p id="result-what-body" class="result-body no-margin"></p>
+            </article>
+
+            <!-- Card 2: Why did it happen? (White heading) -->
+            <article class="card" aria-labelledby="result-why-title">
+              <h2 id="result-why-title" class="card-title card-title--white">Kyun hua?</h2>
+              <p id="result-why-body" class="result-body no-margin"></p>
+            </article>
+
+            <!-- Card 3: How to fix it? (Green heading + Diff/Code + Copy fix + Diff view) -->
+            <article class="card" aria-labelledby="result-fix-title">
+              <h2 id="result-fix-title" class="card-title card-title--green">Kaise fix karein?</h2>
+              <p id="result-fix-body" class="result-body"></p>
+              <p id="result-diff-summary" class="diff-summary text-muted" hidden></p>
+
+              <div class="code-panel">
+                <div class="code-panel__bar">
+                  <div class="code-panel__actions">
+                    <button
+                      type="button"
+                      id="result-diff-toggle-btn"
+                      class="mini-btn btn--diff-active"
+                      aria-pressed="true"
+                    >
+                      Diff view
+                    </button>
+                    <button
+                      type="button"
+                      id="result-full-diff-btn"
+                      class="mini-btn"
+                      aria-label="Open large code diff viewer"
+                    >
+                      Full diff
+                    </button>
+                  </div>
+                  <button type="button" id="result-copy-fix-btn" class="mini-btn copy-btn">
+                    Copy fix
+                  </button>
+                </div>
+                <pre id="result-fix-code" class="result-code" tabindex="0"></pre>
+              </div>
+
+              <div class="code-panel code-panel--spaced">
+                <div class="code-panel__bar">
+                  <span id="result-orig-label" class="code-panel__label">Your input</span>
+                  <button type="button" id="result-copy-orig-btn" class="mini-btn copy-btn">
+                    Copy
+                  </button>
+                </div>
+                <pre id="result-orig-code" class="result-code result-code--muted" tabindex="0"></pre>
+              </div>
+            </article>
+
+            <!-- Card 4: How to avoid it? (Blue heading) -->
+            <article class="card" aria-labelledby="result-avoid-title">
+              <h2 id="result-avoid-title" class="card-title card-title--blue">Aage se kaise bachein?</h2>
+              <p id="result-avoid-body" class="result-body no-margin"></p>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 3: RUN OUTPUT SCREEN (Screen 5) -->
+        <section class="view-panel" data-view="run" aria-labelledby="run-screen-title" hidden>
+          <div class="result-topbar">
+            <button type="button" id="run-back-btn" class="btn btn--secondary btn--compact" aria-label="Back to Home">
+              Back
+            </button>
+            <h1 id="run-screen-title" class="run-title">Run Output</h1>
+            <button type="button" id="run-again-btn" class="btn btn--primary btn--compact">
+              Run again
+            </button>
+          </div>
+
+          <!-- Read-Only Code Preview with Line Numbers -->
+          <div class="code-panel">
+            <div class="code-panel__bar">
+              <span class="code-panel__label">Code Preview</span>
+              <span id="run-lang-badge" class="status-pill status-pill--info">JavaScript</span>
+            </div>
+            <div id="run-code-preview" class="run-code-preview" aria-label="Read-only code preview"></div>
+          </div>
+
+          <!-- Console / Preview Tabs -->
+          <div class="run-tabs" role="tablist" aria-label="Output views">
+            <button
+              type="button"
+              id="run-tab-console"
+              class="run-tab run-tab--active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="run-console-panel"
+            >
+              Console
+            </button>
+            <button
+              type="button"
+              id="run-tab-preview"
+              class="run-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="run-preview-panel"
+            >
+              Preview
+            </button>
+          </div>
+
+          <!-- Console Tab Panel -->
+          <div id="run-console-panel" class="code-panel" role="tabpanel" aria-labelledby="run-tab-console">
+            <div class="code-panel__bar">
+              <span class="code-panel__label">Output Console</span>
+              <div class="code-panel__actions">
+                <button type="button" id="run-copy-output-btn" class="mini-btn copy-btn">Copy output</button>
+                <button type="button" id="run-clear-console-btn" class="mini-btn">Clear</button>
+              </div>
+            </div>
+            <div id="run-console-body" class="console-body" aria-live="polite"></div>
+          </div>
+
+          <!-- HTML/CSS Live Preview Tab Panel -->
+          <div id="run-preview-panel" class="card" role="tabpanel" aria-labelledby="run-tab-preview" hidden>
+            <p id="run-preview-note" class="text-muted no-margin">Live preview is used for HTML/CSS runs.</p>
+            <div id="run-preview-slot"></div>
+          </div>
+
+          <!-- Error Caught Card -> Auto Explain -->
+          <article id="run-error-card" class="card run-error-card" aria-labelledby="run-error-title" hidden>
+            <h2 id="run-error-title" class="card-title run-error-title">Error mila!</h2>
+            <pre id="run-error-text" class="code-block"></pre>
+            <div class="run-error-actions">
+              <button type="button" id="run-explain-error-btn" class="btn btn--primary run-explain-btn">
+                <span id="run-explain-spinner" class="spinner" aria-hidden="true" hidden></span>
+                <span id="run-explain-btn-text">Explain this error</span>
+              </button>
+            </div>
+          </article>
+
+          <div id="run-hidden-slot" hidden></div>
+        </section>
+
+        <!-- VIEW 4: ERROR LIBRARY (Screen 3) -->
+        <section class="view-panel" data-view="library" aria-labelledby="library-title" hidden>
+          <div id="library-list-wrap" class="view-panel">
+            <div class="card">
+              <div class="library-header">
+                <h1 id="library-title" class="no-margin">Error Library</h1>
+                <span class="status-pill status-pill--success">Offline ready</span>
+              </div>
+
+              <div class="search-field">
+                <label for="library-search-input" class="input-label">Search errors in Hinglish or English</label>
+                <div class="search-row">
+                  <input
+                    id="library-search-input"
+                    type="search"
+                    class="search-input"
+                    placeholder="e.g. mera loop band nahi ho raha, semicolon, null"
+                  >
+                  <button type="button" id="library-clear-search" class="clear-link" hidden>Clear</button>
+                </div>
+              </div>
+
+              <div id="library-filter-row" class="filter-scroll" role="group" aria-label="Filter errors by language">
+                <button type="button" class="chip chip--filter chip--active" data-lib-lang="All" aria-pressed="true">All</button>
+                <button type="button" class="chip chip--filter" data-lib-lang="Python" aria-pressed="false">Python</button>
+                <button type="button" class="chip chip--filter" data-lib-lang="JavaScript" aria-pressed="false">JS</button>
+                <button type="button" class="chip chip--filter" data-lib-lang="C" aria-pressed="false">C</button>
+                <button type="button" class="chip chip--filter" data-lib-lang="C++" aria-pressed="false">C++</button>
+                <button type="button" class="chip chip--filter" data-lib-lang="Java" aria-pressed="false">Java</button>
+                <button type="button" class="chip chip--filter" data-lib-lang="HTML" aria-pressed="false">HTML</button>
+                <button type="button" class="chip chip--filter" data-lib-lang="CSS" aria-pressed="false">CSS</button>
+                <button type="button" class="chip chip--filter" data-lib-lang="SQL" aria-pressed="false">SQL</button>
+              </div>
+
+              <p id="library-count" class="library-count text-muted no-margin"></p>
+            </div>
+
+            <div id="library-load-error" class="feedback-banner feedback-banner--error" role="status" hidden></div>
+            <div id="library-cards-list" class="library-cards-list"></div>
+          </div>
+
+          <!-- Error Library Detail View -->
+          <div id="library-detail-wrap" class="view-panel" hidden>
+            <div class="result-topbar">
+              <button type="button" id="library-detail-back" class="btn btn--secondary btn--compact" aria-label="Back to Error Library">
+                Back
+              </button>
+              <button type="button" id="library-detail-save" class="chip chip--compact" aria-pressed="false">
+                Save
+              </button>
+            </div>
+
+            <article class="card" aria-labelledby="library-detail-title">
+              <span id="library-detail-lang" class="status-pill status-pill--info"></span>
+              <h2 id="library-detail-title" class="library-detail-title"></h2>
+
+              <h3 id="library-detail-cause-title" class="card-title card-title--white">Kyun hota hai?</h3>
+              <p id="library-detail-cause" class="result-body"></p>
+
+              <h3 id="library-detail-fix-title" class="card-title card-title--green">Kaise fix karein?</h3>
+              <p id="library-detail-fix" class="result-body"></p>
+
+              <div class="code-panel code-panel--bad">
+                <div class="code-panel__bar">
+                  <span class="code-panel__label code-panel__label--bad">Galat Code (Bad)</span>
+                  <button type="button" id="library-copy-bad" class="mini-btn copy-btn">Copy</button>
+                </div>
+                <pre id="library-detail-bad" class="result-code" tabindex="0"></pre>
+              </div>
+
+              <div class="code-panel code-panel--spaced code-panel--good">
+                <div class="code-panel__bar">
+                  <span class="code-panel__label code-panel__label--good">Sahi Code (Good)</span>
+                  <button type="button" id="library-copy-good" class="mini-btn copy-btn">Copy</button>
+                </div>
+                <pre id="library-detail-good" class="result-code" tabindex="0"></pre>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 5: HISTORY (IndexedDB Offline) -->
+        <section class="view-panel" data-view="history" aria-labelledby="history-title" hidden>
+          <div class="card">
+            <div class="library-header">
+              <h1 id="history-title" class="no-margin">Recent History</h1>
+              <button type="button" id="history-clear-btn" class="mini-btn clear-all-btn" hidden>
+                Clear all
+              </button>
+            </div>
+            <p class="text-muted no-margin">
+              Saved offline automatically after every explanation. Tap any item to reopen or swipe left to delete.
+            </p>
+
+            <div id="history-clear-confirm" class="confirm-box" role="alertdialog" aria-labelledby="history-confirm-text" hidden>
+              <p id="history-confirm-text" class="confirm-box__text">Saari history delete karni hai?</p>
+              <div class="confirm-box__actions">
+                <button type="button" id="history-clear-cancel" class="mini-btn">Cancel</button>
+                <button type="button" id="history-clear-yes" class="mini-btn clear-all-btn">Yes, Clear All</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="history-cards-list" class="records-list"></div>
+        </section>
+
+        <!-- VIEW 6: SAVED BOOKMARKS (IndexedDB Offline) -->
+        <section class="view-panel" data-view="saved" aria-labelledby="saved-title" hidden>
+          <div class="card">
+            <div class="library-header">
+              <h1 id="saved-title" class="no-margin">Saved Bugs</h1>
+              <span id="saved-count-pill" class="status-pill status-pill--success">0 saved</span>
+            </div>
+            <p class="text-muted no-margin">
+              Bookmarks from Result or Error Library — available 100% offline.
+            </p>
+          </div>
+
+          <div id="saved-cards-list" class="records-list"></div>
+        </section>
+
+      </main>
+
+      <!-- Docked Action Bar Above Mobile Keyboard (Screen 4) -->
+      <div
+        id="keyboard-dock"
+        class="keyboard-dock"
+        role="toolbar"
+        aria-label="Code symbols and quick actions"
+        hidden
+      >
+        <div class="symbol-row" role="group" aria-label="Symbol shortcuts">
+          <button type="button" class="sym-btn" data-insert="  " data-cursor-offset="2" aria-label="Insert Tab">Tab</button>
+          <button type="button" class="sym-btn" data-insert="{}" data-cursor-offset="1" aria-label="Insert curly braces">{ }</button>
+          <button type="button" class="sym-btn" data-insert="()" data-cursor-offset="1" aria-label="Insert parentheses">( )</button>
+          <button type="button" class="sym-btn" data-insert="[]" data-cursor-offset="1" aria-label="Insert square brackets">[ ]</button>
+          <button type="button" class="sym-btn" data-insert=";" data-cursor-offset="1" aria-label="Insert semicolon">;</button>
+          <button type="button" class="sym-btn" data-insert="<>" data-cursor-offset="1" aria-label="Insert angle brackets">&lt; &gt;</button>
+          <button type="button" class="sym-btn" data-insert='"' data-cursor-offset="1" aria-label="Insert double quote">&quot;</button>
+          <button type="button" class="sym-btn" data-insert="=" data-cursor-offset="1" aria-label="Insert equals sign">=</button>
+        </div>
+
+        <div class="kb-actions">
+          <button
+            type="button"
+            id="kb-voice-btn"
+            class="btn btn--kb-voice"
+            aria-pressed="false"
+            aria-label="Speak error or code using Voice"
+          >
+            Voice
+          </button>
+          <button type="button" id="kb-run-btn" class="btn btn--secondary">Run</button>
+          <button type="button" id="kb-explain-btn" class="btn btn--primary">
+            <span id="kb-explain-spinner" class="spinner" aria-hidden="true" hidden></span>
+            <span id="kb-explain-btn-text">Explain Error</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation (4 Hash-Routed Tabs, min 44px touch targets) -->
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <a href="#home" class="nav-tab" data-route="home" aria-current="page" aria-label="Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round"/>
+          </svg>
+          <span>Home</span>
+        </a>
+
+        <a href="#library" class="nav-tab" data-route="library" aria-label="Library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke-linecap="round"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke-linejoin="round"/>
+          </svg>
+          <span>Library</span>
+        </a>
+
+        <a href="#history" class="nav-tab" data-route="history" aria-label="History">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>History</span>
+        </a>
+
+        <a href="#saved" class="nav-tab" data-route="saved" aria-label="Saved">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" stroke-linejoin="round"/>
+          </svg>
+          <span>Saved</span>
+        </a>
+      </nav>
+
+    </div>
+  </div>
+
+  <!-- Large Code Fixer Diff Modal -->
+  <div
+    id="diff-modal"
+    class="diff-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="diff-modal-title"
+    hidden
+  >
+    <div id="diff-modal-backdrop" class="diff-modal__backdrop"></div>
+    <div class="diff-modal__dialog">
+      <div class="diff-modal__header">
+        <div>
+          <h2 id="diff-modal-title" class="no-margin">Code Fixer — Full Diff</h2>
+          <p id="diff-modal-summary" class="diff-modal__summary text-muted no-margin"></p>
+        </div>
+        <button type="button" id="diff-modal-close" class="mini-btn" aria-label="Close diff viewer">Close</button>
+      </div>
+
+      <div class="diff-modal__toolbar">
+        <div class="diff-modal__modes" role="group" aria-label="Diff layout">
+          <button type="button" id="diff-modal-mode-unified" class="mini-btn btn--diff-active" aria-pressed="true">Unified</button>
+          <button type="button" id="diff-modal-mode-split" class="mini-btn" aria-pressed="false">Side by Side</button>
+        </div>
+        <button type="button" id="diff-modal-copy-btn" class="mini-btn copy-btn">Copy fix</button>
+      </div>
+
+      <div id="diff-modal-body" class="diff-modal__body" tabindex="0"></div>
+    </div>
+  </div>
+
+  <!-- Rubber Duck Guided Debugging Chat Modal -->
+  <div
+    id="duck-modal"
+    class="diff-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="duck-modal-title"
+    hidden
+  >
+    <div id="duck-modal-backdrop" class="diff-modal__backdrop"></div>
+    <div class="diff-modal__dialog duck-dialog">
+      <div class="diff-modal__header">
+        <div>
+          <h2 id="duck-modal-title" class="no-margin">Rubber Duck Mode</h2>
+          <p class="diff-modal__summary text-muted no-margin">Talk through your bug step by step</p>
+        </div>
+        <div class="code-panel__actions">
+          <button type="button" id="duck-clear-btn" class="mini-btn">Clear</button>
+          <button type="button" id="duck-modal-close" class="mini-btn" aria-label="Close Rubber Duck chat">Close</button>
+        </div>
+      </div>
+
+      <div class="duck-prompts">
+        <button type="button" class="mini-btn duck-chip" data-duck-prompt="Line-by-line samjhao">Line-by-line</button>
+        <button type="button" class="mini-btn duck-chip" data-duck-prompt="Dry run dikhao example ke saath">Dry run</button>
+        <button type="button" class="mini-btn duck-chip" data-duck-prompt="Mujhe chota hint do">Give hint</button>
+      </div>
+
+      <div id="duck-messages" class="duck-messages" aria-live="polite"></div>
+
+      <form id="duck-form" class="duck-form">
+        <label for="duck-input" class="sr-only">Message for Rubber Duck</label>
+        <input
+          id="duck-input"
+          type="text"
+          class="duck-input"
+          maxlength="1000"
+          placeholder="Apna doubt likho (e.g. loop band nahi ho raha)..."
+        >
+        <button type="submit" id="duck-send-btn" class="btn btn--primary duck-send-btn">Send</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

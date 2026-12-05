@@ -1,0 +1,399 @@
+/**
+ * BugBuddy Daily Bug Challenge, Streak & Badges Module
+ * Works 100% offline with localStorage persistence and Hinglish/English support.
+ */
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'bugbuddy_challenge_v1';
+
+  const CHALLENGES = [
+    {
+      id: 'ch-py-colon',
+      language: 'Python',
+      code: 'for i in range(5)\n    print(i)',
+      options: [
+        'Line 1 ke end mein ":" (colon) missing hai',
+        'print(i) mein semicolon ";" chahiye',
+        'range(5) galat function hai'
+      ],
+      correctIndex: 0,
+      explain: {
+        hinglish: 'Python mein for/if/def ke baad ":" lagana zaroori hota hai.',
+        english: 'Python requires a trailing ":" at the end of for/if/def headers.'
+      }
+    },
+    {
+      id: 'ch-js-const',
+      language: 'JavaScript',
+      code: 'const count = 1;\ncount = count + 1;\nconsole.log(count);',
+      options: [
+        'console.log galat likha hai',
+        'const variable ko dobara "=" se badal nahi sakte (use let)',
+        'count + 1 string ban jayega'
+      ],
+      correctIndex: 1,
+      explain: {
+        hinglish: 'Agar value change karni ho toh "const" ki jagah "let" use karo.',
+        english: 'Variables declared with "const" cannot be reassigned; use "let" instead.'
+      }
+    },
+    {
+      id: 'ch-c-scanf',
+      language: 'C',
+      code: 'int age;\nscanf("%d", age);\nprintf("%d", age);',
+      options: [
+        'scanf mein "&age" (address operator) lagana bhul gaye',
+        'printf mein "&age" hona chahiye',
+        'int age = 0 likhna compulsory hai'
+      ],
+      correctIndex: 0,
+      explain: {
+        hinglish: 'scanf ko variable ka memory address "&age" chahiye hota hai, warna crash ho sakta hai.',
+        english: 'scanf needs the memory address "&age" to store input safely.'
+      }
+    },
+    {
+      id: 'ch-java-equals',
+      language: 'Java',
+      code: 'String s = new String("yes");\nif (s == "yes") {\n  System.out.println("OK");\n}',
+      options: [
+        'String compare karne ke liye "==" nahi, s.equals("yes") lagao',
+        'System.out.println mein single quotes lagao',
+        'if ke baad ":" missing hai'
+      ],
+      correctIndex: 0,
+      explain: {
+        hinglish: 'Java mein "==" memory address check karta hai; text ke liye .equals() use karo.',
+        english: 'In Java, "==" checks object reference; use .equals() to compare text contents.'
+      }
+    },
+    {
+      id: 'ch-py-zero',
+      language: 'Python',
+      code: 'marks = [80, 90]\ntotal = 170\navg = total / (len(marks) - 2)',
+      options: [
+        'len(marks) error dega',
+        'Denominator 0 ban raha hai -> ZeroDivisionError',
+        'avg float nahi ban sakta'
+      ],
+      correctIndex: 1,
+      explain: {
+        hinglish: 'len(marks) - 2 = 0 ho gaya, aur 0 se divide karne par ZeroDivisionError aata hai.',
+        english: 'Dividing by len(marks) - 2 evaluates to dividing by 0, raising ZeroDivisionError.'
+      }
+    },
+    {
+      id: 'ch-c-if-assign',
+      language: 'C',
+      code: 'int x = 3;\nif (x = 5) {\n  printf("Five");\n}',
+      options: [
+        'printf ke andar double quotes galat hain',
+        'if(x = 5) assign kar raha hai, compare ke liye "==" chahiye',
+        'int x = 3 allowed nahi hai'
+      ],
+      correctIndex: 1,
+      explain: {
+        hinglish: '"=" value set karta hai (jo hamesha true ho jaata hai), compare ke liye "==" lagao.',
+        english: '"=" assigns 5 to x instead of comparing; use "==" inside if conditions.'
+      }
+    },
+    {
+      id: 'ch-sql-null',
+      language: 'SQL',
+      code: 'SELECT name FROM students\nWHERE email = NULL;',
+      options: [
+        'SELECT ke baad ";" nahi lagta',
+        '"= NULL" ki jagah "IS NULL" use karna chahiye',
+        'FROM students galat table syntax hai'
+      ],
+      correctIndex: 1,
+      explain: {
+        hinglish: 'SQL mein NULL ko "=" se compare nahi kar sakte; hamesha "IS NULL" likho.',
+        english: 'In SQL, "= NULL" evaluates to unknown; use "IS NULL" instead.'
+      }
+    },
+    {
+      id: 'ch-css-flex',
+      language: 'CSS',
+      code: '.box {\n  justify-content: center;\n  align-items: center;\n}',
+      options: [
+        'justify-content spelling galat hai',
+        'Parent par "display: flex;" lagana bhul gaye',
+        'center ki jagah middle likhna tha'
+      ],
+      correctIndex: 1,
+      explain: {
+        hinglish: 'justify-content aur align-items tabhi kaam karte hain jab "display: flex;" laga ho.',
+        english: 'Flex alignment properties only take effect when "display: flex;" is set.'
+      }
+    },
+    {
+      id: 'ch-js-loop-offbyone',
+      language: 'JavaScript',
+      code: 'const arr = [10, 20, 30];\nfor (let i = 0; i <= arr.length; i++) {\n  console.log(arr[i].toFixed(1));\n}',
+      options: [
+        'i <= arr.length se aakhri step par arr[3] undefined hoga (use i < arr.length)',
+        'let i = 1 se start hona chahiye',
+        'arr[i] string ban jaata hai'
+      ],
+      correctIndex: 0,
+      explain: {
+        hinglish: 'Index 0 se length - 1 tak hota hai; i <= arr.length karne par last iteration mein TypeError aata hai.',
+        english: 'Using i <= arr.length reads one item past the end (undefined), causing a TypeError.'
+      }
+    },
+    {
+      id: 'ch-html-btn',
+      language: 'HTML',
+      code: '<form>\n  <button onclick="addCard()">Add</button>\n</form>',
+      options: [
+        'Button par type="button" nahi hai toh page refresh ho jayega',
+        '<form> ke andar button nahi rakh sakte',
+        'onclick HTML mein kaam nahi karta'
+      ],
+      correctIndex: 0,
+      explain: {
+        hinglish: 'Form ke andar button default mein submit hota hai; type="button" lagane se page reload rukta hai.',
+        english: 'Buttons inside <form> default to type="submit", reloading the page unless type="button" is set.'
+      }
+    }
+  ];
+
+  const BADGES = [
+    { id: 'first-fix', label: 'First Bug', check: (s) => s.solvedIds.length >= 1 },
+    { id: 'three-day', label: '3-Day Streak', check: (s) => s.streak >= 3 },
+    { id: 'polyglot', label: '3+ Languages', check: (s) => s.languagesSolved.length >= 3 },
+    { id: 'five-solved', label: '5 Bugs Fixed', check: (s) => s.solvedIds.length >= 5 },
+    { id: 'seven-day', label: '7-Day Streak', check: (s) => s.streak >= 7 },
+    { id: 'all-star', label: 'Bug Master', check: (s) => s.solvedIds.length >= 10 }
+  ];
+
+  function getLocalDateKey(dateObj) {
+    const d = dateObj || new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function getYesterdayKey(dateObj) {
+    const d = dateObj ? new Date(dateObj.getTime()) : new Date();
+    d.setDate(d.getDate() - 1);
+    return getLocalDateKey(d);
+  }
+
+  function getDailyChallengeIndex(dateKey) {
+    let hash = 0;
+    for (let i = 0; i < dateKey.length; i++) {
+      hash = (hash * 31 + dateKey.charCodeAt(i)) % 100000;
+    }
+    return hash % CHALLENGES.length;
+  }
+
+  function loadProgress() {
+    const defaults = {
+      streak: 0,
+      lastSolvedDate: '',
+      solvedIds: [],
+      languagesSolved: []
+    };
+    try {
+      const raw = global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaults;
+      const parsed = JSON.parse(raw);
+      return {
+        streak: Number(parsed.streak) || 0,
+        lastSolvedDate: typeof parsed.lastSolvedDate === 'string' ? parsed.lastSolvedDate : '',
+        solvedIds: Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [],
+        languagesSolved: Array.isArray(parsed.languagesSolved) ? parsed.languagesSolved : []
+      };
+    } catch (_err) {
+      return defaults;
+    }
+  }
+
+  function saveProgress(prog) {
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+    } catch (_err) {
+      // Ignore storage errors cleanly.
+    }
+  }
+
+  function applySolveToProgress(prog, challenge, nowDate) {
+    const todayKey = getLocalDateKey(nowDate);
+    const yesterdayKey = getYesterdayKey(nowDate);
+    const next = {
+      streak: prog.streak,
+      lastSolvedDate: prog.lastSolvedDate,
+      solvedIds: prog.solvedIds.slice(),
+      languagesSolved: prog.languagesSolved.slice()
+    };
+
+    if (next.lastSolvedDate !== todayKey) {
+      if (next.lastSolvedDate === yesterdayKey) {
+        next.streak += 1;
+      } else {
+        next.streak = 1;
+      }
+      next.lastSolvedDate = todayKey;
+    } else if (next.streak === 0) {
+      next.streak = 1;
+    }
+
+    if (!next.solvedIds.includes(challenge.id)) {
+      next.solvedIds.push(challenge.id);
+    }
+    if (!next.languagesSolved.includes(challenge.language)) {
+      next.languagesSolved.push(challenge.language);
+    }
+    return next;
+  }
+
+  function getEarnedBadges(prog) {
+    return BADGES.map((b) => ({
+      id: b.id,
+      label: b.label,
+      unlocked: b.check(prog)
+    }));
+  }
+
+  function init() {
+    const { state } = global.BugBuddy;
+
+    const streakPill = document.getElementById('challenge-streak-pill');
+    const solvedCountEl = document.getElementById('challenge-solved-count');
+    const langTagEl = document.getElementById('challenge-lang-tag');
+    const codeEl = document.getElementById('challenge-code');
+    const optionsEl = document.getElementById('challenge-options');
+    const feedbackEl = document.getElementById('challenge-feedback');
+    const badgesEl = document.getElementById('challenge-badges-list');
+    const nextBtn = document.getElementById('challenge-next-btn');
+
+    if (!codeEl || !optionsEl || !badgesEl) return null;
+
+    let progress = loadProgress();
+    let currentIdx = getDailyChallengeIndex(getLocalDateKey());
+    let selectedOption = null;
+
+    function getTone() {
+      return state && state.get('tone') === 'english' ? 'english' : 'hinglish';
+    }
+
+    function renderStatsAndBadges() {
+      if (streakPill) {
+        streakPill.textContent = `${progress.streak}d streak`;
+      }
+      if (solvedCountEl) {
+        solvedCountEl.textContent = `${progress.solvedIds.length} solved`;
+      }
+      badgesEl.textContent = '';
+      getEarnedBadges(progress).forEach((badge) => {
+        const chip = document.createElement('span');
+        chip.className = `badge-pill ${badge.unlocked ? 'badge-pill--unlocked' : 'badge-pill--locked'}`;
+        chip.textContent = badge.unlocked ? `★ ${badge.label}` : badge.label;
+        badgesEl.appendChild(chip);
+      });
+    }
+
+    function renderChallenge() {
+      const ch = CHALLENGES[currentIdx];
+      const tone = getTone();
+      selectedOption = null;
+
+      if (langTagEl) langTagEl.textContent = ch.language;
+      codeEl.textContent = ch.code;
+      if (feedbackEl) {
+        feedbackEl.hidden = true;
+        feedbackEl.textContent = '';
+      }
+
+      optionsEl.textContent = '';
+      ch.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'challenge-opt-btn';
+        btn.textContent = optText;
+        btn.addEventListener('click', () => {
+          selectedOption = idx;
+          const allBtns = optionsEl.querySelectorAll('.challenge-opt-btn');
+          allBtns.forEach((other, otherIdx) => {
+            other.classList.remove('challenge-opt--wrong', 'challenge-opt--correct');
+            if (otherIdx === idx) {
+              other.classList.add(idx === ch.correctIndex ? 'challenge-opt--correct' : 'challenge-opt--wrong');
+            }
+          });
+
+          if (!feedbackEl) return;
+          feedbackEl.hidden = false;
+
+          if (idx === ch.correctIndex) {
+            progress = applySolveToProgress(progress, ch, new Date());
+            saveProgress(progress);
+            renderStatsAndBadges();
+            feedbackEl.className = 'feedback-banner feedback-banner--success';
+            const prefix = tone === 'english' ? 'Correct!' : 'Sahi pakde!';
+            feedbackEl.textContent = `${prefix} ${ch.explain[tone]}`;
+          } else {
+            feedbackEl.className = 'feedback-banner feedback-banner--error';
+            feedbackEl.textContent =
+              tone === 'english'
+                ? 'Not quite — read the snippet carefully and try another option.'
+                : 'Yeh nahi hai — code dhyan se dekho aur doosra option try karo.';
+          }
+        });
+        optionsEl.appendChild(btn);
+      });
+
+      renderStatsAndBadges();
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        currentIdx = (currentIdx + 1) % CHALLENGES.length;
+        renderChallenge();
+      });
+    }
+
+    renderChallenge();
+
+    return {
+      refresh() {
+        const ch = CHALLENGES[currentIdx];
+        const tone = getTone();
+        renderStatsAndBadges();
+        if (feedbackEl && !feedbackEl.hidden && selectedOption !== null) {
+          if (selectedOption === ch.correctIndex) {
+            const prefix = tone === 'english' ? 'Correct!' : 'Sahi pakde!';
+            feedbackEl.textContent = `${prefix} ${ch.explain[tone]}`;
+          } else {
+            feedbackEl.textContent =
+              tone === 'english'
+                ? 'Not quite — read the snippet carefully and try another option.'
+                : 'Yeh nahi hai — code dhyan se dekho aur doosra option try karo.';
+          }
+        }
+      }
+    };
+  }
+
+  let controller = null;
+
+  global.BugBuddy = global.BugBuddy || {};
+  global.BugBuddy.challenge = {
+    init() {
+      controller = init();
+      return controller;
+    },
+    refresh() {
+      if (controller) controller.refresh();
+    },
+    CHALLENGES,
+    BADGES,
+    applySolveToProgress,
+    getEarnedBadges,
+    getDailyChallengeIndex,
+    getLocalDateKey
+  };
+})(window);

@@ -1,0 +1,577 @@
+/**
+ * BugBuddy Run Engine & Run Output Screen (Screen 5)
+ * - JS: Sandboxed iframe (sandbox="allow-scripts"), postMessage capture, 5s timeout + loop guard.
+ * - HTML/CSS: Sandboxed iframe Preview tab + JS error capture.
+ * - Python: Lazy Pyodide Web Worker (killed via terminate() on 5s timeout).
+ * - C/C++/Java/SQL: Safe "Run not available yet for this language" notice.
+ */
+(function (global) {
+  'use strict';
+
+  const RUN_TIMEOUT_MS = 5000;
+  const UNSUPPORTED_RUN_LANGS = {
+    cpp: 'C/C++',
+    java: 'Java',
+    sql: 'SQL'
+  };
+
+  function detectLanguageHeuristic(code, selectedLang) {
+    if (selectedLang && selectedLang !== 'auto') {
+      return selectedLang;
+    }
+    const sample = String(code || '').trim();
+    if (!sample) return 'javascript';
+
+    if (/^\s*(<!doctype|<html|<head|<body|<div|<p|<span|<style|<script|<h[1-6])/i.test(sample)) {
+      return 'htmlcss';
+    }
+    if (/#include\s*<|int\s+main\s*\(|std::|printf\s*\(/.test(sample)) {
+      return 'cpp';
+    }
+    if (/public\s+class\s+|public\s+static\s+void\s+main|System\.out\.print/.test(sample)) {
+      return 'java';
+    }
+    if (/^\s*(select|insert|update|delete|create\s+table|drop\s+table|alter\s+table)\b/im.test(sample)) {
+      return 'sql';
+    }
+    if (
+      /^\s*(def\s+\w+\s*\(|import\s+\w+|from\s+\w+\s+import|print\s*\(|for\s+\w+\s+in\s+|elif\b)/m.test(sample) ||
+      /IndentationError|ZeroDivisionError|NameError:|ModuleNotFoundError/.test(sample)
+    ) {
+      return 'python';
+    }
+    return 'javascript';
+  }
+
+  /**
+   * Injects lightweight synchronous infinite-loop guards into while/for/do loops
+   * so tight synchronous loops cannot lock single-process browser tabs before 5s timeout fires.
+   */
+  function guardSyncLoops(userCode) {
+    const guardDecl =
+      'var __bbStart=Date.now(),__bbTicks=0;function __bbTick(){if((++__bbTicks&1023)===0&&Date.now()-__bbStart>4800){throw new Error("Execution timed out after 5 seconds (possible infinite loop).");}}\n';
+    const guarded = String(userCode || '').replace(
+      /\b(for\s*\([^)]*\)\s*\{|while\s*\([^)]*\)\s*\{|do\s*\{)/g,
+      '$1__bbTick();'
+    );
+    return guardDecl + guarded;
+  }
+
+  function buildJsRunnerSrcdoc(userCode, runId) {
+    const safeUserScript = JSON.stringify(guardSyncLoops(userCode))
+      .replace(/<\//g, '<\\/');
+
+    return `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body>
+<script>
+(function(){
+  var RUN_ID = ${JSON.stringify(runId)};
+  function post(kind, text) {
+    try {
+      window.parent.postMessage({ source: "bugbuddy-runner", runId: RUN_ID, kind: kind, text: String(text) }, "*");
+    } catch (e) {}
+  }
+  function formatArgs(args) {
+    return Array.prototype.slice.call(args).map(function(a) {
+      if (typeof a === "string") return a;
+      try { return JSON.stringify(a); } catch (e) { return String(a); }
+    }).join(" ");
+  }
+  console.log = function() { post("log", formatArgs(arguments)); };
+  console.info = function() { post("info", formatArgs(arguments)); };
+  console.warn = function() { post("info", "[warn] " + formatArgs(arguments)); };
+  console.error = function() { post("error", formatArgs(arguments)); };
+
+  window.addEventListener("error", function(ev) {
+    var msg = ev.message || "Runtime error";
+    if (ev.lineno) msg += " (line " + ev.lineno + ")";
+    post("error", msg);
+  });
+  window.addEventListener("unhandledrejection", function(ev) {
+    var reason = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason);
+    post("error", "Unhandled Promise Rejection: " + reason);
+  });
+
+  try {
+    var code = ${safeUserScript};
+    (0, eval)(code);
+    post("done", "Finished");
+  } catch (err) {
+    post("error", (err && err.stack) ? err.message : String(err));
+    post("done", "Finished with error");
+  }
+})();
+</script>
+</body>
+</html>`;
+  }
+
+  function buildHtmlPreviewSrcdoc(userHtml, runId) {
+    const bridgeScript = `<script>
+(function(){
+  var RUN_ID = ${JSON.stringify(runId)};
+  function post(kind, text) {
+    try {
+      window.parent.postMessage({ source: "bugbuddy-runner", runId: RUN_ID, kind: kind, text: String(text) }, "*");
+    } catch (e) {}
+  }
+  function fmt(args) {
+    return Array.prototype.slice.call(args).map(function(a) {
+      if (typeof a === "string") return a;
+      try { return JSON.stringify(a); } catch (e) { return String(a); }
+    }).join(" ");
+  }
+  var origLog = console.log, origErr = console.error, origWarn = console.warn;
+  console.log = function() { post("log", fmt(arguments)); if (origLog) origLog.apply(console, arguments); };
+  console.warn = function() { post("info", "[warn] " + fmt(arguments)); if (origWarn) origWarn.apply(console, arguments); };
+  console.error = function() { post("error", fmt(arguments)); if (origErr) origErr.apply(console, arguments); };
+  window.addEventListener("error", function(ev) {
+    post("error", ev.message || "Script error in HTML preview");
+  });
+  window.addEventListener("unhandledrejection", function(ev) {
+    post("error", "Unhandled rejection: " + (ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason)));
+  });
+})();
+</script>`;
+
+    const raw = String(userHtml || '');
+    if (/<head[^>]*>/i.test(raw)) {
+      return raw.replace(/<head[^>]*>/i, (match) => `${match}\n${bridgeScript}`);
+    }
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8">${bridgeScript}</head><body>${raw}</body></html>`;
+  }
+
+  function init() {
+    const backBtn = document.getElementById('run-back-btn');
+    const runAgainBtn = document.getElementById('run-again-btn');
+    const tabConsoleBtn = document.getElementById('run-tab-console');
+    const tabPreviewBtn = document.getElementById('run-tab-preview');
+    const consolePanel = document.getElementById('run-console-panel');
+    const previewPanel = document.getElementById('run-preview-panel');
+    const previewNote = document.getElementById('run-preview-note');
+    const previewSlot = document.getElementById('run-preview-slot');
+    const hiddenRunnerSlot = document.getElementById('run-hidden-slot');
+    const codePreviewEl = document.getElementById('run-code-preview');
+    const langBadgeEl = document.getElementById('run-lang-badge');
+    const consoleBodyEl = document.getElementById('run-console-body');
+    const copyOutputBtn = document.getElementById('run-copy-output-btn');
+    const clearConsoleBtn = document.getElementById('run-clear-console-btn');
+    const errorCardEl = document.getElementById('run-error-card');
+    const errorTitleEl = document.getElementById('run-error-title');
+    const errorTextEl = document.getElementById('run-error-text');
+    const explainErrBtn = document.getElementById('run-explain-error-btn');
+    const explainErrSpinner = document.getElementById('run-explain-spinner');
+    const explainErrText = document.getElementById('run-explain-btn-text');
+
+    if (!consoleBodyEl || !codePreviewEl) return;
+
+    let currentJob = null;
+    let activeRunId = 0;
+    let activeTimeout = null;
+    let activeIframe = null;
+    let pyWorker = null;
+    let consoleLines = [];
+    let capturedErrors = [];
+    let isExplainingFromRun = false;
+
+    function stopActiveExecution() {
+      if (activeTimeout !== null) {
+        global.clearTimeout(activeTimeout);
+        activeTimeout = null;
+      }
+      if (activeIframe && activeIframe.parentNode) {
+        activeIframe.parentNode.removeChild(activeIframe);
+      }
+      activeIframe = null;
+      if (pyWorker) {
+        pyWorker.terminate();
+        pyWorker = null;
+      }
+    }
+
+    function selectTab(tabName) {
+      const showPreview = tabName === 'preview';
+      if (tabConsoleBtn) {
+        tabConsoleBtn.setAttribute('aria-selected', String(!showPreview));
+        tabConsoleBtn.classList.toggle('run-tab--active', !showPreview);
+      }
+      if (tabPreviewBtn) {
+        tabPreviewBtn.setAttribute('aria-selected', String(showPreview));
+        tabPreviewBtn.classList.toggle('run-tab--active', showPreview);
+      }
+      if (consolePanel) consolePanel.hidden = showPreview;
+      if (previewPanel) previewPanel.hidden = !showPreview;
+    }
+
+    function renderReadOnlyCode(code) {
+      codePreviewEl.textContent = '';
+      const lines = String(code || '').replace(/\r\n/g, '\n').split('\n');
+      lines.forEach((line, idx) => {
+        const row = document.createElement('div');
+        row.className = 'code-line-row';
+
+        const numEl = document.createElement('span');
+        numEl.className = 'code-line-num';
+        numEl.textContent = String(idx + 1);
+
+        const textEl = document.createElement('span');
+        textEl.className = 'code-line-text';
+        textEl.textContent = line;
+
+        row.appendChild(numEl);
+        row.appendChild(textEl);
+        codePreviewEl.appendChild(row);
+      });
+    }
+
+    function updateErrorCard() {
+      if (!errorCardEl) return;
+      if (capturedErrors.length === 0) {
+        errorCardEl.hidden = true;
+        return;
+      }
+      const tone = currentJob && currentJob.lang_mode === 'english' ? 'english' : 'hinglish';
+      if (errorTitleEl) {
+        errorTitleEl.textContent = tone === 'english' ? 'Error detected!' : 'Error mila!';
+      }
+      if (errorTextEl) {
+        errorTextEl.textContent = capturedErrors[0];
+      }
+      errorCardEl.hidden = false;
+    }
+
+    function appendConsole(kind, text) {
+      const cleanText = String(text || '');
+      if (!cleanText) return;
+      consoleLines.push({ kind, text: cleanText });
+
+      const lineEl = document.createElement('div');
+      lineEl.className = `console-line console-line--${kind}`;
+      lineEl.textContent = cleanText;
+      consoleBodyEl.appendChild(lineEl);
+
+      if (kind === 'error') {
+        capturedErrors.push(cleanText);
+        updateErrorCard();
+      }
+    }
+
+    function clearConsole() {
+      consoleLines = [];
+      capturedErrors = [];
+      consoleBodyEl.textContent = '';
+      updateErrorCard();
+    }
+
+    function runJavaScript(code, runId) {
+      selectTab('console');
+      if (previewNote) {
+        previewNote.hidden = false;
+        previewNote.textContent = 'Live preview is used for HTML/CSS code. Check the Console tab for JavaScript output.';
+      }
+      if (previewSlot) previewSlot.textContent = '';
+
+      appendConsole('info', '[info] Running JavaScript in sandbox (5s timeout)...');
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('sandbox', 'allow-scripts');
+      iframe.setAttribute('title', 'JavaScript execution sandbox');
+      iframe.className = 'hidden-runner-frame';
+      activeIframe = iframe;
+
+      activeTimeout = global.setTimeout(() => {
+        if (runId !== activeRunId) return;
+        stopActiveExecution();
+        appendConsole('error', 'Execution timed out after 5 seconds (possible infinite loop).');
+      }, RUN_TIMEOUT_MS);
+
+      iframe.srcdoc = buildJsRunnerSrcdoc(code, runId);
+      if (hiddenRunnerSlot) {
+        hiddenRunnerSlot.textContent = '';
+        hiddenRunnerSlot.appendChild(iframe);
+      }
+    }
+
+    function runHtmlCss(code, runId) {
+      selectTab('preview');
+      if (previewNote) previewNote.hidden = true;
+      appendConsole('info', '[info] Rendering HTML/CSS in sandboxed preview...');
+
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('sandbox', 'allow-scripts');
+      iframe.setAttribute('title', 'HTML and CSS live preview');
+      iframe.className = 'preview-iframe';
+      activeIframe = iframe;
+
+      iframe.srcdoc = buildHtmlPreviewSrcdoc(code, runId);
+      if (previewSlot) {
+        previewSlot.textContent = '';
+        previewSlot.appendChild(iframe);
+      }
+    }
+
+    function runPython(code, runId) {
+      selectTab('console');
+      if (previewNote) {
+        previewNote.hidden = false;
+        previewNote.textContent = 'Python runs in Console via Pyodide.';
+      }
+      if (previewSlot) previewSlot.textContent = '';
+
+      if (typeof global.Worker !== 'function') {
+        appendConsole('error', 'Web Workers are not supported in this browser to run Python.');
+        return;
+      }
+
+      if (global.location && global.location.protocol === 'file:') {
+        appendConsole(
+          'error',
+          'Python runner (Pyodide) needs http://localhost or HTTPS (browsers block Web Workers on file://).'
+        );
+        return;
+      }
+
+      appendConsole('info', '[info] Preparing Python runner (Pyodide)...');
+
+      let worker;
+      try {
+        worker = new global.Worker('./js/pyodide-worker.js');
+      } catch (err) {
+        appendConsole('error', `Could not start Python worker: ${(err && err.message) || err}`);
+        return;
+      }
+
+      pyWorker = worker;
+
+      function armExecutionTimeout() {
+        if (activeTimeout !== null) global.clearTimeout(activeTimeout);
+        activeTimeout = global.setTimeout(() => {
+          if (runId !== activeRunId) return;
+          stopActiveExecution();
+          appendConsole('error', 'Python execution timed out after 5 seconds (infinite loop stopped).');
+        }, RUN_TIMEOUT_MS);
+      }
+
+      worker.addEventListener('message', (event) => {
+        if (runId !== activeRunId) return;
+        const msg = event.data || {};
+        if (msg.type === 'status') {
+          appendConsole('info', `[info] ${msg.text}`);
+        } else if (msg.type === 'ready') {
+          appendConsole('info', '[info] Running Python (5s timeout)...');
+          armExecutionTimeout();
+        } else if (msg.type === 'result') {
+          if (activeTimeout !== null) {
+            global.clearTimeout(activeTimeout);
+            activeTimeout = null;
+          }
+          if (msg.stdout) {
+            msg.stdout.replace(/\n$/, '').split('\n').forEach((line) => appendConsole('log', line));
+          }
+          if (msg.stderr) {
+            appendConsole('error', msg.stderr.trim());
+          }
+          if (!msg.stdout && !msg.stderr && msg.ok) {
+            appendConsole('info', '[info] Program finished with no output.');
+          } else if (msg.ok) {
+            appendConsole('info', '[info] Python finished.');
+          }
+        } else if (msg.type === 'error') {
+          if (activeTimeout !== null) {
+            global.clearTimeout(activeTimeout);
+            activeTimeout = null;
+          }
+          appendConsole('error', `Pyodide error: ${msg.message || 'Failed to load Python runtime (check internet).'}`);
+        }
+      });
+
+      worker.addEventListener('error', (err) => {
+        if (runId !== activeRunId) return;
+        stopActiveExecution();
+        appendConsole('error', `Python worker error: ${(err && err.message) || 'Failed to run Python.'}`);
+      });
+
+      worker.postMessage({ type: 'run', runId, code });
+    }
+
+    function executeJob(job) {
+      stopActiveExecution();
+      clearConsole();
+
+      currentJob = job;
+      activeRunId += 1;
+      const runId = activeRunId;
+      const effectiveLang = detectLanguageHeuristic(job.code, job.language);
+
+      if (langBadgeEl) {
+        const names = {
+          javascript: 'JavaScript',
+          htmlcss: 'HTML / CSS',
+          python: 'Python (Pyodide)',
+          cpp: 'C/C++',
+          java: 'Java',
+          sql: 'SQL'
+        };
+        langBadgeEl.textContent = names[effectiveLang] || effectiveLang;
+      }
+
+      renderReadOnlyCode(job.code);
+
+      if (effectiveLang === 'javascript') {
+        runJavaScript(job.code, runId);
+      } else if (effectiveLang === 'htmlcss') {
+        runHtmlCss(job.code, runId);
+      } else if (effectiveLang === 'python') {
+        runPython(job.code, runId);
+      } else {
+        selectTab('console');
+        if (previewNote) {
+          previewNote.hidden = false;
+          previewNote.textContent = 'Preview is available for HTML/CSS runs.';
+        }
+        if (previewSlot) previewSlot.textContent = '';
+        appendConsole(
+          'info',
+          `Run not available yet for this language (${UNSUPPORTED_RUN_LANGS[effectiveLang] || effectiveLang}). Tap Explain Error on Home to analyze it.`
+        );
+      }
+    }
+
+    global.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (!msg || msg.source !== 'bugbuddy-runner' || msg.runId !== activeRunId) return;
+      if (activeIframe && event.source !== activeIframe.contentWindow) return;
+
+      if (msg.kind === 'done') {
+        if (activeTimeout !== null) {
+          global.clearTimeout(activeTimeout);
+          activeTimeout = null;
+        }
+        appendConsole('info', `[info] ${msg.text}`);
+        return;
+      }
+      appendConsole(msg.kind === 'error' ? 'error' : msg.kind === 'info' ? 'info' : 'log', msg.text);
+    });
+
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        stopActiveExecution();
+        global.BugBuddy.router.navigate('home');
+      });
+    }
+
+    if (runAgainBtn) {
+      runAgainBtn.addEventListener('click', () => {
+        if (currentJob) executeJob(currentJob);
+      });
+    }
+
+    if (tabConsoleBtn) {
+      tabConsoleBtn.addEventListener('click', () => selectTab('console'));
+      tabConsoleBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' && tabPreviewBtn) {
+          selectTab('preview');
+          tabPreviewBtn.focus();
+        }
+      });
+    }
+
+    if (tabPreviewBtn) {
+      tabPreviewBtn.addEventListener('click', () => selectTab('preview'));
+      tabPreviewBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' && tabConsoleBtn) {
+          selectTab('console');
+          tabConsoleBtn.focus();
+        }
+      });
+    }
+
+    if (clearConsoleBtn) {
+      clearConsoleBtn.addEventListener('click', clearConsole);
+    }
+
+    if (copyOutputBtn) {
+      copyOutputBtn.addEventListener('click', () => {
+        const allText = consoleLines.map((item) => item.text).join('\n');
+        if (!allText) return;
+        if (global.BugBuddy.copyText) {
+          global.BugBuddy.copyText(allText, copyOutputBtn, 'Copy output', 'Copied!');
+        }
+      });
+    }
+
+    if (explainErrBtn) {
+      explainErrBtn.addEventListener('click', async () => {
+        if (!currentJob || isExplainingFromRun) return;
+        isExplainingFromRun = true;
+        explainErrBtn.disabled = true;
+        if (explainErrSpinner) explainErrSpinner.hidden = false;
+        if (explainErrText) {
+          explainErrText.textContent =
+            currentJob.lang_mode === 'english' ? 'Explaining...' : 'Samjha rahe hain...';
+        }
+
+        const maxLen = (global.BugBuddy.constants && global.BugBuddy.constants.MAX_INPUT_LENGTH) || 10000;
+        const errSuffix = `\n\n--- Captured Error ---\n${capturedErrors.join('\n')}`;
+        const codeHead = currentJob.code.slice(0, Math.max(0, maxLen - errSuffix.length));
+        const combinedCode = `${codeHead}${errSuffix}`.slice(0, maxLen);
+
+        const combinedPayload = {
+          code: combinedCode,
+          language: currentJob.language || 'auto',
+          lang_mode: currentJob.lang_mode || 'hinglish',
+          level: currentJob.level || 'beginner'
+        };
+
+        try {
+          const resultData = await global.BugBuddy.api.explainError(combinedPayload);
+          if (global.BugBuddy.result) {
+            global.BugBuddy.result.show(resultData, combinedPayload);
+          }
+        } catch (err) {
+          appendConsole('error', (err && err.message) || 'Could not contact /api/explain.');
+        } finally {
+          isExplainingFromRun = false;
+          explainErrBtn.disabled = false;
+          if (explainErrSpinner) explainErrSpinner.hidden = true;
+          if (explainErrText) explainErrText.textContent = 'Explain this error';
+        }
+      });
+    }
+
+    global.addEventListener('hashchange', () => {
+      if (global.location.hash !== '#run') {
+        stopActiveExecution();
+      }
+    });
+
+    function run(job) {
+      global.BugBuddy.router.navigate('run');
+      global.scrollTo(0, 0);
+      executeJob(job);
+    }
+
+    return {
+      run,
+      stop: stopActiveExecution,
+      clearConsole
+    };
+  }
+
+  let controller = null;
+
+  global.BugBuddy = global.BugBuddy || {};
+  global.BugBuddy.runner = {
+    init() {
+      controller = init();
+      return controller;
+    },
+    run(job) {
+      if (!controller) controller = init();
+      if (controller) controller.run(job);
+    },
+    detectLanguageHeuristic,
+    guardSyncLoops
+  };
+})(window);

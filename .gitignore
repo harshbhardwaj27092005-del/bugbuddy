@@ -1,0 +1,21 @@
+# Secrets & local environment
+.env
+backend/.env
+
+# Build artifacts & caches
+frontend/dist/
+.pytest_cache/
+
+# Python / FastAPI
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

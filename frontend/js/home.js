@@ -1,0 +1,335 @@
+/**
+ * BugBuddy Home Screen Controller
+ * Manages chip groups, language selector, clipboard paste, character limits, and input validation.
+ */
+(function (global) {
+  'use strict';
+
+  function getMessages(tone) {
+    if (tone === 'english') {
+      return {
+        emptyError: 'Please type or paste an error message or code snippet first.',
+        maxLimit: 'Max limit of 10,000 characters reached. Extra text was trimmed.',
+        pasteSuccess: 'Pasted from clipboard! Ready to inspect.',
+        pasteEmpty: 'Your clipboard looks empty. Copy an error or code first.',
+        pasteBlocked: 'Clipboard permission was blocked. Tap the box and press Ctrl+V (or Paste).',
+        cleared: 'Input cleared.',
+        runPreview: 'Code validated! Live Run output screen will connect in the upcoming step.',
+        explainPreview: 'Input validated! Explanation Result screen & FastAPI backend will connect next.'
+      };
+    }
+
+    return {
+      emptyError: 'Pehle koi error message ya code snippet type ya paste karo!',
+      maxLimit: '10,000 characters ki limit poori ho gayi hai. Extra text trim kar diya.',
+      pasteSuccess: 'Clipboard se paste ho gaya! Ab Explain ya Run dabao.',
+      pasteEmpty: 'Clipboard khali lag raha hai. Pehle koi error ya code copy karo.',
+      pasteBlocked: 'Clipboard access nahi mila. Box mein tap karke Ctrl+V (ya Paste) karo.',
+      cleared: 'Box clear ho gaya.',
+      runPreview: 'Code validate ho gaya! Run output screen aage ke step mein connect hogi.',
+      explainPreview: 'Input ready hai! Result screen aur FastAPI backend agle steps mein judega.'
+    };
+  }
+
+  function init() {
+    const { state, constants } = global.BugBuddy;
+    const maxLen = constants.MAX_INPUT_LENGTH;
+
+    const textarea = document.getElementById('error-input');
+    const langSelect = document.getElementById('language-select');
+    const charCountEl = document.getElementById('char-counter');
+    const clearBtn = document.getElementById('clear-input-btn');
+    const feedbackEl = document.getElementById('home-feedback');
+    const runBtn = document.getElementById('run-btn');
+    const explainBtn = document.getElementById('explain-btn');
+    const kbRunBtn = document.getElementById('kb-run-btn');
+    const kbExplainBtn = document.getElementById('kb-explain-btn');
+    const explainBtnText = document.getElementById('explain-btn-text');
+    const explainSpinner = document.getElementById('explain-spinner');
+    const kbExplainBtnText = document.getElementById('kb-explain-btn-text');
+    const kbExplainSpinner = document.getElementById('kb-explain-spinner');
+
+    const toneButtons = document.querySelectorAll('[data-chip-group="tone"]');
+    const levelButtons = document.querySelectorAll('[data-chip-group="level"]');
+    const methodButtons = document.querySelectorAll('[data-input-method]');
+
+    if (!textarea || !langSelect || !charCountEl || !feedbackEl) return;
+
+    let activeFeedbackKey = null;
+    let activeFeedbackKind = 'info';
+    let isExplaining = false;
+
+    function showFeedback(messageKey, kind) {
+      const msgs = getMessages(state.get('tone'));
+      activeFeedbackKey = messageKey;
+      activeFeedbackKind = kind;
+      feedbackEl.textContent = msgs[messageKey] || '';
+      feedbackEl.className = `feedback-banner feedback-banner--${kind}`;
+      feedbackEl.hidden = false;
+      textarea.classList.toggle('code-textarea--error', kind === 'error');
+    }
+
+    function showRawFeedback(rawMessage, kind) {
+      activeFeedbackKey = null;
+      activeFeedbackKind = kind;
+      feedbackEl.textContent = String(rawMessage || '');
+      feedbackEl.className = `feedback-banner feedback-banner--${kind}`;
+      feedbackEl.hidden = false;
+      textarea.classList.toggle('code-textarea--error', kind === 'error');
+    }
+
+    function setLoading(loading) {
+      isExplaining = loading;
+      const loadingLabel = state.get('tone') === 'english' ? 'Explaining...' : 'Samjha rahe hain...';
+      const defaultLabel = 'Explain Error';
+
+      if (explainBtn) explainBtn.disabled = loading;
+      if (runBtn) runBtn.disabled = loading;
+      if (kbExplainBtn) kbExplainBtn.disabled = loading;
+      if (kbRunBtn) kbRunBtn.disabled = loading;
+
+      if (explainSpinner) explainSpinner.hidden = !loading;
+      if (kbExplainSpinner) kbExplainSpinner.hidden = !loading;
+      if (explainBtnText) explainBtnText.textContent = loading ? loadingLabel : defaultLabel;
+      if (kbExplainBtnText) kbExplainBtnText.textContent = loading ? loadingLabel : defaultLabel;
+    }
+
+    function clearFeedback() {
+      activeFeedbackKey = null;
+      feedbackEl.hidden = true;
+      feedbackEl.textContent = '';
+      textarea.classList.remove('code-textarea--error');
+    }
+
+    function syncChipGroup(buttons, activeValue) {
+      buttons.forEach((btn) => {
+        const isMatch = btn.getAttribute('data-chip-value') === activeValue;
+        btn.classList.toggle('chip--active', isMatch);
+        btn.setAttribute('aria-pressed', String(isMatch));
+      });
+    }
+
+    function setActiveMethod(methodName) {
+      state.set('inputMethod', methodName);
+      methodButtons.forEach((btn) => {
+        if (btn.disabled) return;
+        const isMatch = btn.getAttribute('data-input-method') === methodName;
+        btn.classList.toggle('method-btn--active', isMatch);
+        btn.setAttribute('aria-pressed', String(isMatch));
+      });
+    }
+
+    function updateCounterAndClamp() {
+      let val = textarea.value;
+      if (val.length > maxLen) {
+        val = val.slice(0, maxLen);
+        textarea.value = val;
+        showFeedback('maxLimit', 'error');
+      }
+
+      const len = val.length;
+      charCountEl.textContent = `${len.toLocaleString('en-US')} / 10,000`;
+      charCountEl.classList.toggle('char-counter--limit', len >= maxLen);
+      if (clearBtn) {
+        clearBtn.hidden = len === 0;
+      }
+    }
+
+    function validateBeforeSubmit() {
+      const trimmed = textarea.value.trim();
+      if (!trimmed) {
+        showFeedback('emptyError', 'error');
+        textarea.focus();
+        return false;
+      }
+      if (textarea.value.length > maxLen) {
+        textarea.value = textarea.value.slice(0, maxLen);
+        updateCounterAndClamp();
+        showFeedback('maxLimit', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    // Restore initial saved chip/language state
+    syncChipGroup(toneButtons, state.get('tone'));
+    syncChipGroup(levelButtons, state.get('level'));
+    langSelect.value = state.get('language');
+    setActiveMethod('type');
+    updateCounterAndClamp();
+
+    // Tone chip group (Hinglish / English)
+    toneButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-chip-value');
+        if (!val) return;
+        state.set('tone', val);
+        syncChipGroup(toneButtons, val);
+        if (activeFeedbackKey && !feedbackEl.hidden) {
+          showFeedback(activeFeedbackKey, activeFeedbackKind);
+        }
+        if (global.BugBuddy.library) {
+          global.BugBuddy.library.refresh();
+        }
+        if (global.BugBuddy.records) {
+          global.BugBuddy.records.refreshAll();
+        }
+        if (global.BugBuddy.challenge) {
+          global.BugBuddy.challenge.refresh();
+        }
+      });
+    });
+
+    // Level chip group (Beginner / Pro)
+    levelButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-chip-value');
+        if (!val) return;
+        state.set('level', val);
+        syncChipGroup(levelButtons, val);
+      });
+    });
+
+    // Language select
+    langSelect.addEventListener('change', () => {
+      state.set('language', langSelect.value);
+    });
+
+    // Input method buttons (Type, Paste, Photo, Voice)
+    methodButtons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (btn.disabled) return;
+        const method = btn.getAttribute('data-input-method');
+
+        if (method === 'type') {
+          setActiveMethod('type');
+          textarea.focus();
+          return;
+        }
+
+        if (method === 'paste') {
+          setActiveMethod('paste');
+          if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+            showFeedback('pasteBlocked', 'info');
+            textarea.focus();
+            return;
+          }
+          try {
+            const clipText = await navigator.clipboard.readText();
+            if (!clipText || !clipText.trim()) {
+              showFeedback('pasteEmpty', 'info');
+              return;
+            }
+            if (clipText.length > maxLen) {
+              textarea.value = clipText.slice(0, maxLen);
+              updateCounterAndClamp();
+              showFeedback('maxLimit', 'error');
+            } else {
+              textarea.value = clipText;
+              updateCounterAndClamp();
+              showFeedback('pasteSuccess', 'success');
+            }
+            textarea.focus();
+          } catch (_err) {
+            showFeedback('pasteBlocked', 'info');
+            textarea.focus();
+          }
+        }
+      });
+    });
+
+    // Live textarea input handling
+    textarea.addEventListener('input', () => {
+      if (feedbackEl && !feedbackEl.hidden && textarea.value.trim().length > 0) {
+        clearFeedback();
+      }
+      updateCounterAndClamp();
+    });
+
+    // Clear button
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        textarea.value = '';
+        updateCounterAndClamp();
+        setActiveMethod('type');
+        showFeedback('cleared', 'info');
+        textarea.focus();
+      });
+    }
+
+    function handleRun() {
+      if (isExplaining) return false;
+      if (!validateBeforeSubmit()) return false;
+      clearFeedback();
+      if (global.BugBuddy.runner) {
+        global.BugBuddy.runner.run({
+          code: textarea.value,
+          language: state.get('language') || 'auto',
+          lang_mode: state.get('tone') || 'hinglish',
+          level: state.get('level') || 'beginner'
+        });
+      }
+      return true;
+    }
+
+    async function handleExplain() {
+      if (isExplaining) return false;
+      if (!validateBeforeSubmit()) return false;
+
+      clearFeedback();
+      const requestPayload = {
+        code: textarea.value,
+        language: state.get('language') || 'auto',
+        lang_mode: state.get('tone') || 'hinglish',
+        level: state.get('level') || 'beginner'
+      };
+
+      setLoading(true);
+      try {
+        const resultData = await global.BugBuddy.api.explainError(requestPayload);
+        setLoading(false);
+        if (global.BugBuddy.result) {
+          global.BugBuddy.result.show(resultData, requestPayload);
+        }
+        return true;
+      } catch (err) {
+        setLoading(false);
+        showRawFeedback(
+          (err && err.message) || getMessages(state.get('tone')).emptyError,
+          'error'
+        );
+        return false;
+      }
+    }
+
+    // Run & Explain buttons (validate now; Result & Run views wired in next steps)
+    if (runBtn) {
+      runBtn.addEventListener('click', handleRun);
+    }
+
+    if (explainBtn) {
+      explainBtn.addEventListener('click', handleExplain);
+    }
+
+    if (global.BugBuddy.inputTools) {
+      global.BugBuddy.inputTools.init({
+        textarea,
+        maxLen,
+        getTone: () => state.get('tone'),
+        onFeedback: showRawFeedback,
+        onTextUpdated: updateCounterAndClamp,
+        onMethodActive: setActiveMethod
+      });
+    }
+
+    if (global.BugBuddy.keyboard) {
+      global.BugBuddy.keyboard.init({
+        onRun: handleRun,
+        onExplain: handleExplain
+      });
+    }
+  }
+
+  global.BugBuddy = global.BugBuddy || {};
+  global.BugBuddy.home = { init };
+})(window);

@@ -1,0 +1,898 @@
+[
+  {
+    "id": "py-syntax-colon",
+    "title": "SyntaxError: expected ':'",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Tumne for, if, elif, else, while ya def line ke end mein ':' (colon) lagana bhul gaye.",
+      "english": "You forgot the trailing ':' (colon) at the end of a for, if, elif, else, while, or def statement."
+    },
+    "fix": {
+      "hinglish": "Statement ke bilkul end mein ':' lagao aur agli line ko 4 spaces indent karo.",
+      "english": "Add ':' at the end of the header line and indent the block underneath by 4 spaces."
+    },
+    "example_bad": "for i in range(5)\n    print(i)",
+    "example_good": "for i in range(5):\n    print(i)",
+    "tags": ["syntaxerror", "colon", "for", "if", "def", "while", "missing", "bhul gaya"]
+  },
+  {
+    "id": "py-indentation-error",
+    "title": "IndentationError: expected an indented block",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Python mein ':' ke baad wali line aage khiski (indent) honi chahiye, par woh bilkul left edge se start ho rahi hai.",
+      "english": "Python uses indentation to group blocks, and the line after ':' was not indented."
+    },
+    "fix": {
+      "hinglish": "if/for/def ke baad wali line se pehle 4 spaces (ya Tab) daalo, aur poore code mein spaces consistent rakho.",
+      "english": "Add 4 spaces before lines inside the block and avoid mixing tabs and spaces."
+    },
+    "example_bad": "if age >= 18:\nprint('Adult')",
+    "example_good": "if age >= 18:\n    print('Adult')",
+    "tags": ["indentationerror", "indent", "space", "tab", "gap", "block", "spacing"]
+  },
+  {
+    "id": "py-name-error",
+    "title": "NameError: name 'x' is not defined",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Tum aisa variable ya function use kar rahe ho jo abhi banaya hi nahi gaya, ya spelling mein mistake hai.",
+      "english": "You referenced a variable or function before assigning it, or misspelled its name."
+    },
+    "fix": {
+      "hinglish": "Variable use karne se pehle usko value do aur uppercase/lowercase spelling check karo.",
+      "english": "Define the variable before using it and double-check exact spelling and letter case."
+    },
+    "example_bad": "print(totalMarks)",
+    "example_good": "totalMarks = 95\nprint(totalMarks)",
+    "tags": ["nameerror", "not defined", "variable", "spelling", "typo", "declare"]
+  },
+  {
+    "id": "py-type-concat",
+    "title": "TypeError: can only concatenate str (not \"int\") to str",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Tum text (string) aur number (int) ko '+' se directly jodne ki koshish kar rahe ho.",
+      "english": "You tried to join a string and an integer directly using the '+' operator."
+    },
+    "fix": {
+      "hinglish": "Number ko str(num) mein badlo ya f-string f\"Age: {age}\" use karo.",
+      "english": "Convert the number with str(num) or use an f-string like f\"Age: {age}\"."
+    },
+    "example_bad": "age = 17\nprint('Age: ' + age)",
+    "example_good": "age = 17\nprint(f'Age: {age}')",
+    "tags": ["typeerror", "str", "int", "concatenate", "jodna", "string", "number", "f-string"]
+  },
+  {
+    "id": "py-index-error",
+    "title": "IndexError: list index out of range",
+    "language": "Python",
+    "cause": {
+      "hinglish": "List mein jitne items hain usse bada index access kar rahe ho. Yaad rakho Python index 0 se shuru hota hai.",
+      "english": "You tried to access a list position that does not exist because list indexes start at 0."
+    },
+    "fix": {
+      "hinglish": "Check karo ki index len(list) - 1 se kam hai, ya range(len(items)) use karo.",
+      "english": "Ensure your index is less than len(items), or loop using range(len(items))."
+    },
+    "example_bad": "nums = [10, 20, 30]\nprint(nums[3])",
+    "example_good": "nums = [10, 20, 30]\nprint(nums[2])",
+    "tags": ["indexerror", "list", "array", "range", "out of range", "index", "0-based", "bahar"]
+  },
+  {
+    "id": "py-key-error",
+    "title": "KeyError: key not found in dictionary",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Dictionary mein jis key ko dhund rahe ho, woh usme exist hi nahi karti.",
+      "english": "You looked up a dictionary key with dict[key] that is not present in the dictionary."
+    },
+    "fix": {
+      "hinglish": "dict.get('key', default) use karo taaki key na milne par bhi program crash na ho.",
+      "english": "Use dict.get('key', default_value) or check 'if key in dict:' first."
+    },
+    "example_bad": "student = {'name': 'Harsh'}\nprint(student['marks'])",
+    "example_good": "student = {'name': 'Harsh'}\nprint(student.get('marks', 0))",
+    "tags": ["keyerror", "dict", "dictionary", "key", "missing", "get"]
+  },
+  {
+    "id": "py-zero-division",
+    "title": "ZeroDivisionError: division by zero",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Kisi number ko 0 se divide (/) ya modulo (%) kar diya, jo maths aur Python mein allowed nahi hai.",
+      "english": "Your code attempted to divide or take modulo by 0, which is undefined."
+    },
+    "fix": {
+      "hinglish": "Divide karne se pehle 'if divisor != 0:' check lagao.",
+      "english": "Check 'if divisor != 0:' before performing division or modulo."
+    },
+    "example_bad": "total = 100\ncount = 0\navg = total / count",
+    "example_good": "total = 100\ncount = 0\navg = total / count if count != 0 else 0",
+    "tags": ["zerodivisionerror", "zero", "divide", "division", "0", "bhag"]
+  },
+  {
+    "id": "py-infinite-loop",
+    "title": "Infinite while loop (program keeps running)",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Loop ki condition hamesha True reh rahi hai kyunki counter variable (i) loop ke andar update nahi ho raha.",
+      "english": "The while condition never becomes False because the loop variable is never updated."
+    },
+    "fix": {
+      "hinglish": "Loop ke andar 'i += 1' likho ya stop condition par 'break' lagao.",
+      "english": "Update your counter (i += 1) inside the loop or add a break exit condition."
+    },
+    "example_bad": "i = 1\nwhile i <= 5:\n    print(i)",
+    "example_good": "i = 1\nwhile i <= 5:\n    print(i)\n    i += 1",
+    "tags": ["infinite loop", "loop", "while", "band nahi", "ruk nahi", "rukta nahi", "hang", "freeze", "forever", "chalta ja raha"]
+  },
+  {
+    "id": "js-cannot-read-undefined",
+    "title": "TypeError: Cannot read properties of undefined",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "Tum kisi aise variable ke andar '.property' ya '.map()' padh rahe ho jiski value abhi undefined ya null hai.",
+      "english": "You tried to read a property or call a method on a value that is undefined or null."
+    },
+    "fix": {
+      "hinglish": "Optional chaining '?.' use karo ya pehle check karo ki object exist karta hai.",
+      "english": "Use optional chaining (user?.name) or guard with 'if (user)' before accessing properties."
+    },
+    "example_bad": "const user = undefined;\nconsole.log(user.name);",
+    "example_good": "const user = undefined;\nconsole.log(user?.name ?? 'Guest');",
+    "tags": ["typeerror", "undefined", "null", "cannot read", "property", "optional chaining", "khali"]
+  },
+  {
+    "id": "js-not-a-function",
+    "title": "TypeError: undefined is not a function",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "Jis cheez ke aage '()' lagake call kar rahe ho, woh function nahi hai — ya undefined hai ya galat naam likha hai.",
+      "english": "You called something with '()' that is not actually a function (often undefined or a typo like getElementByID)."
+    },
+    "fix": {
+      "hinglish": "Method ka exact camelCase naam check karo aur typeof fn === 'function' verify karo.",
+      "english": "Verify exact method spelling/case and check that the variable holds a function."
+    },
+    "example_bad": "const name = 'Harsh';\nname.toUpper();",
+    "example_good": "const name = 'Harsh';\nname.toUpperCase();",
+    "tags": ["undefined is not a function", "not a function", "typeerror", "function", "method", "typo"]
+  },
+  {
+    "id": "js-reference-error",
+    "title": "ReferenceError: x is not defined",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "Variable declare kiye bina use kar rahe ho, ya let/const block '{ }' ke bahar access kar rahe ho.",
+      "english": "The variable was never declared or is out of scope outside its let/const block."
+    },
+    "fix": {
+      "hinglish": "Variable ko 'let' ya 'const' se sahi scope mein declare karo, ya string ke liye quotes lagao.",
+      "english": "Declare the variable with let/const in an accessible scope, or wrap text literals in quotes."
+    },
+    "example_bad": "if (true) {\n  let msg = 'Hi';\n}\nconsole.log(msg);",
+    "example_good": "let msg = '';\nif (true) {\n  msg = 'Hi';\n}\nconsole.log(msg);",
+    "tags": ["referenceerror", "not defined", "scope", "let", "const", "block"]
+  },
+  {
+    "id": "js-unexpected-token",
+    "title": "SyntaxError: Unexpected token '}' / missing bracket",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "Code mein koi '(', '{', '[' ya quote khula reh gaya hai, ya extra '}' lag gaya hai.",
+      "english": "A parenthesis, curly brace, bracket, or string quote is missing or mismatched."
+    },
+    "fix": {
+      "hinglish": "Har '{' ke liye matching '}' aur har '(' ke liye ')' count karo.",
+      "english": "Match every opening '{', '(', and '[' with its closing pair."
+    },
+    "example_bad": "function greet(name {\n  console.log(name);\n}",
+    "example_good": "function greet(name) {\n  console.log(name);\n}",
+    "tags": ["syntaxerror", "unexpected token", "bracket", "brace", "parenthesis", "missing"]
+  },
+  {
+    "id": "js-const-reassignment",
+    "title": "TypeError: Assignment to constant variable",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "Tumne 'const' se banaya hua variable dobara '=' lagake badalne ki koshish ki.",
+      "english": "You tried to reassign a new value to a variable declared with 'const'."
+    },
+    "fix": {
+      "hinglish": "Agar variable ki value baad mein badalni hai (jaise loop counter), toh 'const' ki jagah 'let' use karo.",
+      "english": "Declare the variable with 'let' instead of 'const' when its value needs to change."
+    },
+    "example_bad": "const score = 10;\nscore = 20;",
+    "example_good": "let score = 10;\nscore = 20;",
+    "tags": ["typeerror", "const", "let", "assignment", "constant", "reassign"]
+  },
+  {
+    "id": "js-stack-overflow",
+    "title": "RangeError: Maximum call stack size exceeded",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "Function khud ko bina ruke baar-baar call kar raha hai (infinite recursion), jisse memory stack bhar gayi.",
+      "english": "A recursive function keeps calling itself without hitting a stopping base condition."
+    },
+    "fix": {
+      "hinglish": "Recursion mein sabse upar ek clear base case ('if (n <= 0) return;') zaroor lagao.",
+      "english": "Add a clear base case at the top of the recursive function to stop calls."
+    },
+    "example_bad": "function countDown(n) {\n  console.log(n);\n  countDown(n - 1);\n}",
+    "example_good": "function countDown(n) {\n  if (n <= 0) return;\n  console.log(n);\n  countDown(n - 1);\n}",
+    "tags": ["rangeerror", "stack", "recursion", "infinite", "band nahi", "ruk nahi", "loop"]
+  },
+  {
+    "id": "js-promise-object",
+    "title": "Output shows Promise { <pending> } instead of data",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "Async function ya fetch() ko bina 'await' ya '.then()' lagaye directly print kar diya.",
+      "english": "You used the return value of an async function without waiting for it with 'await' or '.then()'."
+    },
+    "fix": {
+      "hinglish": "Calling function ko 'async' banao aur uske aage 'await' lagao.",
+      "english": "Mark the enclosing function 'async' and put 'await' before the Promise call."
+    },
+    "example_bad": "const res = fetch('/api/health');\nconsole.log(res);",
+    "example_good": "const res = await fetch('/api/health');\nconsole.log(await res.json());",
+    "tags": ["promise", "pending", "async", "await", "fetch", "object promise"]
+  },
+  {
+    "id": "js-double-vs-triple-equals",
+    "title": "'5' == 5 is true unexpectedly (== vs ===)",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "'==' sirf value dekhta hai aur type khud convert kar deta hai, isliye '5' aur 5 barabar ho jaate hain.",
+      "english": "Loose equality '==' converts types automatically, causing surprising matches like '' == 0."
+    },
+    "fix": {
+      "hinglish": "Hamesha strict equality '===' aur '!==' use karo jo value aur type dono check kare.",
+      "english": "Always prefer strict equality '===' and '!==' so both value and type must match."
+    },
+    "example_bad": "if ('5' == 5) {\n  console.log('Matched text with number!');\n}",
+    "example_good": "if ('5' === 5) {\n  console.log('Only matches exact type');\n}",
+    "tags": ["==", "===", "comparison", "equality", "string", "number", "bug"]
+  },
+  {
+    "id": "c-segfault",
+    "title": "Segmentation fault (core dumped)",
+    "language": "C",
+    "cause": {
+      "hinglish": "Program aisi memory touch kar raha hai jo allowed nahi hai — jaise NULL pointer, uninitialized pointer, ya scanf mein '&' bhulna.",
+      "english": "Your program accessed invalid or unallocated memory, often via a bad pointer or missing '&' in scanf."
+    },
+    "fix": {
+      "hinglish": "Pointers ko NULL se initialize karke check karo, array bounds dekho, aur scanf('%d', &n) mein '&' lagao.",
+      "english": "Check pointers for NULL before dereferencing, stay inside array limits, and pass '&n' to scanf."
+    },
+    "example_bad": "int n;\nscanf(\"%d\", n);",
+    "example_good": "int n;\nscanf(\"%d\", &n);",
+    "tags": ["segmentation fault", "segfault", "pointer", "memory", "crash", "scanf", "null"]
+  },
+  {
+    "id": "c-missing-semicolon",
+    "title": "error: expected ';' before '}' token",
+    "language": "C",
+    "cause": {
+      "hinglish": "Is line se upar wali statement ke end mein semicolon ';' lagana bhul gaye ho.",
+      "english": "You forgot a semicolon ';' at the end of a statement just before the reported line."
+    },
+    "fix": {
+      "hinglish": "Compiler jis line par error dikhaaye, uske ek line upar end mein ';' lagao.",
+      "english": "Look at the line right above the compiler message and add the missing ';'."
+    },
+    "example_bad": "printf(\"Hello\")\nreturn 0;",
+    "example_good": "printf(\"Hello\");\nreturn 0;",
+    "tags": ["semicolon", "missing semicolon", ";", "expected ';'", "syntax", "bhul gaya"]
+  },
+  {
+    "id": "c-scanf-newline",
+    "title": "scanf() skips second char or string input",
+    "language": "C",
+    "cause": {
+      "hinglish": "Pichle scanf ke baad keyboard buffer mein bacha hua Enter ('\\n') agle scanf('%c') mein chala jaata hai.",
+      "english": "A leftover newline '\\n' in stdin from an earlier scanf gets consumed immediately by scanf('%c')."
+    },
+    "fix": {
+      "hinglish": "Format string mein '%c' se pehle ek space do: scanf(\" %c\", &ch).",
+      "english": "Put a leading space before %c in scanf(\" %c\", &ch) to skip leftover whitespace."
+    },
+    "example_bad": "scanf(\"%d\", &n);\nscanf(\"%c\", &ch);",
+    "example_good": "scanf(\"%d\", &n);\nscanf(\" %c\", &ch);",
+    "tags": ["scanf", "skip", "char", "input", "newline", "buffer"]
+  },
+  {
+    "id": "c-array-out-of-bounds",
+    "title": "Array out of bounds prints garbage values",
+    "language": "C",
+    "cause": {
+      "hinglish": "C array ki limit check nahi karta. Agar int a[5] mein i <= 5 likh diya, toh a[5] random memory padh leta hai.",
+      "english": "C does not check array boundaries; using i <= n accesses past the last valid index (n - 1)."
+    },
+    "fix": {
+      "hinglish": "For loop mein 'i < n' use karo ('i <= n' nahi), kyunki index 0 se n - 1 tak hota hai.",
+      "english": "Use 'i < n' in your loop condition so indexes stay from 0 to n - 1."
+    },
+    "example_bad": "int a[3] = {1, 2, 3};\nfor (int i = 0; i <= 3; i++) printf(\"%d \", a[i]);",
+    "example_good": "int a[3] = {1, 2, 3};\nfor (int i = 0; i < 3; i++) printf(\"%d \", a[i]);",
+    "tags": ["array", "bounds", "garbage", "index", "loop", "off by one", "bahar"]
+  },
+  {
+    "id": "c-uninitialized-var",
+    "title": "Uninitialized variable gives random garbage output",
+    "language": "C",
+    "cause": {
+      "hinglish": "Tumne 'int sum;' banaya par usko '= 0' nahi diya, toh sum ke andar purani garbage value add ho gayi.",
+      "english": "Local C variables are not zero-initialized automatically, so they hold leftover memory garbage."
+    },
+    "fix": {
+      "hinglish": "Sum, count ya product variables ko shuru mein hi 'int sum = 0;' set karo.",
+      "english": "Always initialize counters and accumulators (e.g., int sum = 0;) when declaring them."
+    },
+    "example_bad": "int sum;\nsum = sum + 10;",
+    "example_good": "int sum = 0;\nsum = sum + 10;",
+    "tags": ["uninitialized", "garbage", "sum", "zero", "variable"]
+  },
+  {
+    "id": "c-assign-in-if",
+    "title": "Used '=' instead of '==' inside if() condition",
+    "language": "C",
+    "cause": {
+      "hinglish": "'if (x = 5)' check nahi karta, balki x ki value 5 set kar deta hai — jo hamesha true maani jaati hai!",
+      "english": "Writing '=' inside if(x = 5) assigns 5 to x instead of comparing, making the condition always truthy."
+    },
+    "fix": {
+      "hinglish": "Compare karne ke liye hamesha double equals '==' lagao: if (x == 5).",
+      "english": "Use '==' for comparison: if (x == 5)."
+    },
+    "example_bad": "if (x = 5) {\n  printf(\"Equal\");\n}",
+    "example_good": "if (x == 5) {\n  printf(\"Equal\");\n}",
+    "tags": ["=", "==", "if", "condition", "assignment", "always true"]
+  },
+  {
+    "id": "c-integer-division",
+    "title": "Integer division gives 2 instead of 2.5 (5 / 2 == 2)",
+    "language": "C",
+    "cause": {
+      "hinglish": "C mein do integers ko divide karne par decimal hissa kat jaata hai, chahe result float mein store ho.",
+      "english": "Dividing two integers in C performs integer division and drops the fractional remainder."
+    },
+    "fix": {
+      "hinglish": "Kam se kam ek number ko float banao: 5.0 / 2 ya (float)a / b.",
+      "english": "Cast at least one operand to float/double, like (float)a / b or 5.0 / 2."
+    },
+    "example_bad": "float avg = 5 / 2;",
+    "example_good": "float avg = 5.0f / 2;",
+    "tags": ["division", "integer", "float", "decimal", "truncation", "2.5"]
+  },
+  {
+    "id": "cpp-cout-not-declared",
+    "title": "error: 'cout' was not declared in this scope",
+    "language": "C++",
+    "cause": {
+      "hinglish": "Tumne <iostream> include nahi kiya ya std::cout / 'using namespace std;' likhna bhul gaye.",
+      "english": "Either #include <iostream> is missing or cout needs the std:: namespace prefix."
+    },
+    "fix": {
+      "hinglish": "Top par #include <iostream> likho aur std::cout use karo (ya using namespace std;).",
+      "english": "Include <iostream> and write std::cout (or add 'using namespace std;')."
+    },
+    "example_bad": "int main() {\n  cout << \"Hi\";\n}",
+    "example_good": "#include <iostream>\nint main() {\n  std::cout << \"Hi\";\n}",
+    "tags": ["cout", "cin", "namespace", "std", "iostream", "not declared"]
+  },
+  {
+    "id": "cpp-stream-arrows",
+    "title": "error: no match for 'operator<<' or 'operator>>'",
+    "language": "C++",
+    "cause": {
+      "hinglish": "cout ke saath '>>' ya cin ke saath '<<' ulta arrow laga diya, ya koi custom type print kar rahe ho.",
+      "english": "You swapped the stream insertion '<<' (cout) and extraction '>>' (cin) operators."
+    },
+    "fix": {
+      "hinglish": "Yaad rakho: cout bahar bhejta hai ('<<'), cin andar leta hai ('>>').",
+      "english": "Use '<<' with cout (output) and '>>' with cin (input)."
+    },
+    "example_bad": "int x;\ncin << x;\ncout >> x;",
+    "example_good": "int x;\ncin >> x;\ncout << x;",
+    "tags": ["cout", "cin", "operator", "<<", ">>", "arrows"]
+  },
+  {
+    "id": "cpp-vector-segfault",
+    "title": "Segmentation fault on C++ vector or pointer",
+    "language": "C++",
+    "cause": {
+      "hinglish": "Khali vector par v[0] access kar liya bina push_back() ya size diye.",
+      "english": "You indexed into an empty or out-of-range vector using v[i] without allocating elements."
+    },
+    "fix": {
+      "hinglish": "Size pehle declare karo vector<int> v(n); ya v.push_back(x) use karo; safe debug ke liye v.at(i) try karo.",
+      "english": "Pre-size the vector vector<int> v(n), use push_back(), or debug safely with v.at(i)."
+    },
+    "example_bad": "std::vector<int> v;\nv[0] = 10;",
+    "example_good": "std::vector<int> v;\nv.push_back(10);",
+    "tags": ["vector", "segmentation fault", "segfault", "push_back", "pointer", "crash"]
+  },
+  {
+    "id": "cpp-undefined-reference",
+    "title": "undefined reference to 'main' or function (Linker Error)",
+    "language": "C++",
+    "cause": {
+      "hinglish": "Function ko upar declare kiya par niche body likhna bhul gaye, ya file save kiye bina compile kar diya.",
+      "english": "The linker found a function declaration or call without a matching compiled definition."
+    },
+    "fix": {
+      "hinglish": "File save karo (Ctrl+S), aur check karo ki int main() aur function body spelling ke saath defined hain.",
+      "english": "Save your file and verify int main() and every declared function has a matching definition."
+    },
+    "example_bad": "void greet();\nint main() { greet(); }",
+    "example_good": "void greet() {}\nint main() { greet(); }",
+    "tags": ["undefined reference", "linker", "ld", "main", "function"]
+  },
+  {
+    "id": "cpp-unsigned-underflow",
+    "title": "Infinite loop with size_t / unsigned reverse loop",
+    "language": "C++",
+    "cause": {
+      "hinglish": "unsigned / size_t variable 0 se neeche jaate hi negative nahi hota, balki bahut bada positive number ban jaata hai (loop band nahi hota)!",
+      "english": "Decrementing an unsigned or size_t variable past 0 wraps around to a huge positive integer."
+    },
+    "fix": {
+      "hinglish": "Reverse loop mein 'int' use karo: for (int i = (int)v.size() - 1; i >= 0; i--).",
+      "english": "Use a signed 'int' index for countdown loops down to 0."
+    },
+    "example_bad": "for (size_t i = 3; i >= 0; i--) { }",
+    "example_good": "for (int i = 3; i >= 0; i--) { }",
+    "tags": ["infinite loop", "unsigned", "size_t", "underflow", "loop", "band nahi", "ruk nahi"]
+  },
+  {
+    "id": "cpp-vector-out-of-range",
+    "title": "std::out_of_range exception in vector::at",
+    "language": "C++",
+    "cause": {
+      "hinglish": "vector.at(index) mein index vector ke current size se bada ya barabar hai.",
+      "english": "You passed an index >= vec.size() to vec.at(), triggering bounds checking."
+    },
+    "fix": {
+      "hinglish": "Check karo ki index < vec.size() hai.",
+      "english": "Validate that index >= 0 and index < vec.size() before calling .at()."
+    },
+    "example_bad": "std::vector<int> a = {1, 2};\nint x = a.at(2);",
+    "example_good": "std::vector<int> a = {1, 2};\nint x = a.at(1);",
+    "tags": ["out_of_range", "vector", "at", "index", "bounds"]
+  },
+  {
+    "id": "cpp-missing-return",
+    "title": "warning: control reaches end of non-void function",
+    "language": "C++",
+    "cause": {
+      "hinglish": "Function int/bool return karne wala banaya hai par ek path par 'return' likhna bhul gaye.",
+      "english": "A non-void function has an execution path (such as after an if block) without a return statement."
+    },
+    "fix": {
+      "hinglish": "Har possible path (if aur else dono) se valid value return karo.",
+      "english": "Ensure every branch returns a value matching the function's return type."
+    },
+    "example_bad": "int maxVal(int a, int b) {\n  if (a > b) return a;\n}",
+    "example_good": "int maxVal(int a, int b) {\n  if (a > b) return a;\n  return b;\n}",
+    "tags": ["return", "non-void", "warning", "function", "garbage"]
+  },
+  {
+    "id": "java-npe",
+    "title": "java.lang.NullPointerException",
+    "language": "Java",
+    "cause": {
+      "hinglish": "Tum kisi aise object par method call kar rahe ho jiski value 'null' hai (new karke banaya hi nahi).",
+      "english": "You tried to call a method or access a field on an object reference that is currently null."
+    },
+    "fix": {
+      "hinglish": "Use karne se pehle 'if (obj != null)' check lagao aur objects ko 'new' se initialize karo.",
+      "english": "Check 'if (obj != null)' before accessing it and make sure objects are instantiated."
+    },
+    "example_bad": "String name = null;\nSystem.out.println(name.length());",
+    "example_good": "String name = \"\";\nSystem.out.println(name.length());",
+    "tags": ["nullpointerexception", "null", "npe", "object", "khali"]
+  },
+  {
+    "id": "java-array-oob",
+    "title": "ArrayIndexOutOfBoundsException",
+    "language": "Java",
+    "cause": {
+      "hinglish": "Array ke valid range (0 se arr.length - 1) ke bahar ka index access kar liya.",
+      "english": "You accessed an array index < 0 or >= array.length."
+    },
+    "fix": {
+      "hinglish": "Loop ko 'i < arr.length' tak chalao, 'i <= arr.length' nahi.",
+      "english": "Loop with 'i < arr.length' instead of 'i <= arr.length'."
+    },
+    "example_bad": "int[] a = {1, 2, 3};\nfor (int i = 0; i <= a.length; i++) {}",
+    "example_good": "int[] a = {1, 2, 3};\nfor (int i = 0; i < a.length; i++) {}",
+    "tags": ["arrayindexoutofboundsexception", "array", "index", "length", "out of bounds", "bahar"]
+  },
+  {
+    "id": "java-semicolon",
+    "title": "error: ';' expected",
+    "language": "Java",
+    "cause": {
+      "hinglish": "Java statement ke end mein semicolon ';' miss ho gaya hai.",
+      "english": "A Java statement is missing its terminating semicolon ';'."
+    },
+    "fix": {
+      "hinglish": "Batayi gayi line ke end mein ';' lagao.",
+      "english": "Add ';' at the end of the statement shown by javac."
+    },
+    "example_bad": "System.out.println(\"Hi\")",
+    "example_good": "System.out.println(\"Hi\");",
+    "tags": ["semicolon", ";", "missing semicolon", "expected", "bhul gaya"]
+  },
+  {
+    "id": "java-non-static",
+    "title": "non-static method/variable cannot be referenced from static context",
+    "language": "Java",
+    "cause": {
+      "hinglish": "main() method 'static' hota hai, toh uske andar se bina object banaye non-static cheez directly use nahi hoti.",
+      "english": "You accessed an instance field or method directly inside static main() without creating an object."
+    },
+    "fix": {
+      "hinglish": "Method/variable ko 'static' banao, ya class ka object (new Main()) banake call karo.",
+      "english": "Mark the helper static, or instantiate the class with 'new ClassName().method()'."
+    },
+    "example_bad": "class App {\n  void hi() {}\n  public static void main(String[] a) { hi(); }\n}",
+    "example_good": "class App {\n  static void hi() {}\n  public static void main(String[] a) { hi(); }\n}",
+    "tags": ["static", "non-static", "main", "object", "method"]
+  },
+  {
+    "id": "java-string-equals",
+    "title": "String comparison with '==' fails unexpectedly",
+    "language": "Java",
+    "cause": {
+      "hinglish": "Java mein '==' dono strings ka memory address check karta hai, unke andar likha text nahi.",
+      "english": "Using '==' compares String object references in memory rather than their text contents."
+    },
+    "fix": {
+      "hinglish": "Text compare karne ke liye hamesha '.equals()' use karo: s1.equals(s2).",
+      "english": "Compare String contents using s1.equals(s2) (or Objects.equals)."
+    },
+    "example_bad": "if (input == \"yes\") { }",
+    "example_good": "if (\"yes\".equals(input)) { }",
+    "tags": ["string", "equals", "==", "compare", "text"]
+  },
+  {
+    "id": "java-classname-mismatch",
+    "title": "class X is public, should be declared in a file named X.java",
+    "language": "Java",
+    "cause": {
+      "hinglish": "Public class ka naam aur .java file ka naam exact match nahi kar raha.",
+      "english": "In Java, a public class name must match its exact filename (case-sensitive)."
+    },
+    "fix": {
+      "hinglish": "File ka naam public class ke bilkul same rakho, jaise Main.java ke andar 'public class Main'.",
+      "english": "Rename either the file or the public class so both share the exact same name and capitalization."
+    },
+    "example_bad": "// File: test.java\npublic class Main { }",
+    "example_good": "// File: Main.java\npublic class Main { }",
+    "tags": ["filename", "public class", "compile", "class name"]
+  },
+  {
+    "id": "java-scanner-nextline",
+    "title": "Scanner.nextLine() skips input after nextInt()",
+    "language": "Java",
+    "cause": {
+      "hinglish": "nextInt() ke baad Enter key ('\\n') buffer mein reh jaati hai, jisko nextLine() turant padh ke khali chhod deta hai.",
+      "english": "nextInt() leaves the newline character in the buffer, causing the following nextLine() to read an empty string."
+    },
+    "fix": {
+      "hinglish": "nextInt() ke baad ek extra sc.nextLine(); chalao taaki leftover Enter clear ho jaaye.",
+      "english": "Call an extra sc.nextLine() right after sc.nextInt() to consume the leftover newline."
+    },
+    "example_bad": "int age = sc.nextInt();\nString name = sc.nextLine();",
+    "example_good": "int age = sc.nextInt();\nsc.nextLine();\nString name = sc.nextLine();",
+    "tags": ["scanner", "nextline", "nextint", "skip", "input"]
+  },
+  {
+    "id": "html-unclosed-tag",
+    "title": "Unclosed HTML tag breaks entire page layout",
+    "language": "HTML",
+    "cause": {
+      "hinglish": "Koi HTML tag (jaise <div>, <p>, <h1> ya <button>) close ('</div>') karna bhul gaye, jisse niche ke saare elements andar phans gaye.",
+      "english": "A missing closing tag causes subsequent elements to be nested incorrectly inside the open element."
+    },
+    "fix": {
+      "hinglish": "Har non-void tag ke liye matching closing tag </tag> lagao.",
+      "english": "Always add the matching closing tag </tag> in proper nested order."
+    },
+    "example_bad": "<div class=\"card\">\n  <h2>Title\n</div>",
+    "example_good": "<div class=\"card\">\n  <h2>Title</h2>\n</div>",
+    "tags": ["unclosed tag", "tag", "html", "closing", "layout", "div", "band nahi kiya"]
+  },
+  {
+    "id": "html-broken-image",
+    "title": "Broken image icon (<img> not loading)",
+    "language": "HTML",
+    "cause": {
+      "hinglish": "img tag ka 'src' path galat hai, folder naam miss hai, ya file extension (.png vs .jpg) galat likha hai.",
+      "english": "The image 'src' path does not match the actual file location, filename, or extension."
+    },
+    "fix": {
+      "hinglish": "Relative path check karo (e.g. './assets/logo.png') aur hamesha descriptive alt text lagao.",
+      "english": "Fix the relative file path (case-sensitive on Linux/GitHub Pages) and add a clear alt attribute."
+    },
+    "example_bad": "<img src=\"logo.JPG\">",
+    "example_good": "<img src=\"./assets/logo.png\" alt=\"BugBuddy logo\">",
+    "tags": ["img", "image", "photo", "src", "broken", "alt", "path", "dikh nahi"]
+  },
+  {
+    "id": "html-form-reload",
+    "title": "Clicking button inside <form> refreshes the whole page",
+    "language": "HTML",
+    "cause": {
+      "hinglish": "<form> ke andar button ka default type 'submit' hota hai, jo page reload kar deta hai.",
+      "english": "Buttons inside a <form> default to type=\"submit\", triggering a full page reload."
+    },
+    "fix": {
+      "hinglish": "Normal buttons par type=\"button\" lagao ya submit listener mein event.preventDefault() call karo.",
+      "english": "Set type=\"button\" on action buttons or call event.preventDefault() in your submit handler."
+    },
+    "example_bad": "<form>\n  <button onclick=\"addCard()\">Add</button>\n</form>",
+    "example_good": "<form>\n  <button type=\"button\" onclick=\"addCard()\">Add</button>\n</form>",
+    "tags": ["form", "reload", "refresh", "button", "submit", "preventdefault"]
+  },
+  {
+    "id": "html-duplicate-id",
+    "title": "Duplicate id attribute breaks JS & labels",
+    "language": "HTML",
+    "cause": {
+      "hinglish": "Ek hi page mein do elements ko same 'id' de diya, toh document.getElementById() sirf pehle wale ko pakadta hai.",
+      "english": "Multiple elements share the same id, causing getElementById() and label-for bindings to target only the first."
+    },
+    "fix": {
+      "hinglish": "Har id unique rakho; agar multiple items ko style karna hai toh 'class' use karo.",
+      "english": "Keep every id unique per page and use 'class' for repeated elements."
+    },
+    "example_bad": "<button id=\"btn\">Save</button>\n<button id=\"btn\">Delete</button>",
+    "example_good": "<button id=\"save-btn\" class=\"btn\">Save</button>\n<button id=\"del-btn\" class=\"btn\">Delete</button>",
+    "tags": ["id", "duplicate", "getelementbyid", "label", "class"]
+  },
+  {
+    "id": "html-script-null-dom",
+    "title": "JS gets null for element because <script> ran before HTML loaded",
+    "language": "HTML",
+    "cause": {
+      "hinglish": "<head> ke andar bina 'defer' lagaye script chalane se HTML elements banne se pehle JS run ho jaata hai.",
+      "english": "A <script> in <head> executes before the body DOM elements are parsed unless deferred."
+    },
+    "fix": {
+      "hinglish": "<script defer src=\"./app.js\"></script> use karo ya script ko </body> ke bilkul upar rakho.",
+      "english": "Add the 'defer' attribute to <script> tags or place them right before </body>."
+    },
+    "example_bad": "<head>\n  <script src=\"./app.js\"></script>\n</head>",
+    "example_good": "<head>\n  <script defer src=\"./app.js\"></script>\n</head>",
+    "tags": ["script", "defer", "null", "dom", "head", "body"]
+  },
+  {
+    "id": "html-wrong-relative-path",
+    "title": "CSS or JS file fails with 404 due to '/' root path on GitHub Pages",
+    "language": "HTML",
+    "cause": {
+      "hinglish": "'/css/styles.css' root folder se dhundta hai, jo GitHub Pages subfolder (/bugbuddy/) par tut jaata hai.",
+      "english": "Starting a path with '/' resolves to domain root instead of the project subfolder on GitHub Pages."
+    },
+    "fix": {
+      "hinglish": "Hamesha relative dot path './css/styles.css' use karo.",
+      "english": "Always use relative paths starting with './' such as './css/styles.css'."
+    },
+    "example_bad": "<link rel=\"stylesheet\" href=\"/css/styles.css\">",
+    "example_good": "<link rel=\"stylesheet\" href=\"./css/styles.css\">",
+    "tags": ["404", "path", "github pages", "css", "link", "relative"]
+  },
+  {
+    "id": "css-missing-dot-selector",
+    "title": "CSS style not applying (forgot '.' or '#' or higher specificity)",
+    "language": "CSS",
+    "cause": {
+      "hinglish": "Class ke naam se pehle '.' ya id se pehle '#' lagana bhul gaye, ya inline style ne override kar diya.",
+      "english": "A class selector is missing its leading '.', an id is missing '#', or a more specific rule overrides it."
+    },
+    "fix": {
+      "hinglish": "Classes ke liye '.card' aur ids ke liye '#header' likho, aur spelling HTML se match karo.",
+      "english": "Prefix class selectors with '.', id selectors with '#', and check DevTools Computed styles."
+    },
+    "example_bad": "card { background: #1A222D; }",
+    "example_good": ".card { background: #1A222D; }",
+    "tags": ["css", "selector", "class", "dot", "not working", "specificity"]
+  },
+  {
+    "id": "css-flex-not-centering",
+    "title": "justify-content / align-items not centering element",
+    "language": "CSS",
+    "cause": {
+      "hinglish": "Tumne justify-content ya align-items likh diya par parent par 'display: flex;' lagana bhul gaye (ya container ki height nahi hai).",
+      "english": "Alignment properties only work when 'display: flex' or 'display: grid' is set on the parent container."
+    },
+    "fix": {
+      "hinglish": "Parent par 'display: flex; justify-content: center; align-items: center;' teeno lagao.",
+      "english": "Add 'display: flex' on the parent and give it an explicit min-height if centering vertically."
+    },
+    "example_bad": ".box {\n  justify-content: center;\n  align-items: center;\n}",
+    "example_good": ".box {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 200px;\n}",
+    "tags": ["flexbox", "center", "align", "justify", "beech", "display flex"]
+  },
+  {
+    "id": "css-box-sizing-overflow",
+    "title": "width: 100% + padding overflows parent container",
+    "language": "CSS",
+    "cause": {
+      "hinglish": "Default content-box mein padding aur border width ke upar judte hain, jisse 100% box container se bahar nikal jaata hai.",
+      "english": "With default box-sizing: content-box, padding and border add extra size beyond 100% width."
+    },
+    "fix": {
+      "hinglish": "CSS ke top par '*, *::before, *::after { box-sizing: border-box; }' zaroor lagao.",
+      "english": "Apply 'box-sizing: border-box;' globally so width includes padding and border."
+    },
+    "example_bad": "input {\n  width: 100%;\n  padding: 16px;\n}",
+    "example_good": "* { box-sizing: border-box; }\ninput {\n  width: 100%;\n  padding: 16px;\n}",
+    "tags": ["box-sizing", "border-box", "overflow", "width", "padding", "bahar"]
+  },
+  {
+    "id": "css-zindex-ignored",
+    "title": "z-index is completely ignored by browser",
+    "language": "CSS",
+    "cause": {
+      "hinglish": "z-index tab tak kaam nahi karta jab tak element ka position default 'static' par ho.",
+      "english": "z-index only applies to positioned elements (relative, absolute, fixed, sticky) or flex/grid children."
+    },
+    "fix": {
+      "hinglish": "Element par 'position: relative;' (ya fixed/absolute/sticky) add karo.",
+      "english": "Set 'position: relative' (or fixed/absolute/sticky) alongside your z-index."
+    },
+    "example_bad": ".modal-backdrop {\n  z-index: 50;\n}",
+    "example_good": ".modal-backdrop {\n  position: fixed;\n  z-index: 50;\n}",
+    "tags": ["z-index", "position", "overlay", "layer", "not working"]
+  },
+  {
+    "id": "css-mobile-horizontal-scroll",
+    "title": "Unwanted horizontal scroll on mobile (390px)",
+    "language": "CSS",
+    "cause": {
+      "hinglish": "Kisi fixed width (jaise width: 600px) ya lambe unbreakable <pre> code block ne screen se zyada jagah le li.",
+      "english": "A fixed pixel width or non-wrapping <pre>/code element exceeds the 390px mobile viewport width."
+    },
+    "fix": {
+      "hinglish": "Fixed width ki jagah 'max-width: 100%' use karo aur code blocks par 'overflow-x: auto;' lagao.",
+      "english": "Use 'width: 100%; max-width: ...' and put 'overflow-x: auto' on code/table wrappers."
+    },
+    "example_bad": ".card { width: 500px; }",
+    "example_good": ".card { width: 100%; max-width: 500px; }",
+    "tags": ["mobile", "responsive", "horizontal scroll", "overflow", "390px", "width"]
+  },
+  {
+    "id": "css-missing-semicolon",
+    "title": "Missing semicolon in CSS breaks the next property",
+    "language": "CSS",
+    "cause": {
+      "hinglish": "Ek CSS line ke end mein ';' chhut jaane se browser agli line ko bhi usi value ka hissa samajh ke ignore kar deta hai.",
+      "english": "Omitting ';' after a CSS property causes the browser to merge and drop the next declaration."
+    },
+    "fix": {
+      "hinglish": "Har CSS declaration ke end mein ';' check karo.",
+      "english": "Terminate every CSS property: value pair with a semicolon ';'."
+    },
+    "example_bad": ".btn {\n  color: #10151C\n  background: #B6F04A;\n}",
+    "example_good": ".btn {\n  color: #10151C;\n  background: #B6F04A;\n}",
+    "tags": ["css", "semicolon", ";", "missing", "property ignored"]
+  },
+  {
+    "id": "sql-syntax-near",
+    "title": "SQL Error: syntax error near 'FROM' / 'WHERE'",
+    "language": "SQL",
+    "cause": {
+      "hinglish": "Columns ke beech comma missing hai, extra comma lag gaya, ya clauses ka order (SELECT → FROM → WHERE → ORDER BY) ulta ho gaya.",
+      "english": "Either a comma is missing/trailing in the SELECT list, or SQL clause ordering is wrong."
+    },
+    "fix": {
+      "hinglish": "Order hamesha SELECT → FROM → WHERE → GROUP BY → ORDER BY rakho aur FROM se pehle trailing comma hatao.",
+      "english": "Follow SELECT ... FROM ... WHERE ... ORDER BY and remove any comma right before FROM."
+    },
+    "example_bad": "SELECT name, age, FROM students;",
+    "example_good": "SELECT name, age FROM students;",
+    "tags": ["sql", "syntax", "select", "from", "where", "comma"]
+  },
+  {
+    "id": "sql-unknown-column",
+    "title": "Unknown column in 'field list' / 'where clause'",
+    "language": "SQL",
+    "cause": {
+      "hinglish": "Text value ko single quotes ('Harsh') mein nahi rakha toh SQL usko column name samajh baitha, ya column spelling galat hai.",
+      "english": "You misspelled a column name or forgot single quotes around a text literal in WHERE."
+    },
+    "fix": {
+      "hinglish": "SQL strings ke liye hamesha single quotes ('Harsh') lagao aur table schema ke column names check karo.",
+      "english": "Wrap string values in single quotes and verify column spelling."
+    },
+    "example_bad": "SELECT * FROM users WHERE name = Harsh;",
+    "example_good": "SELECT * FROM users WHERE name = 'Harsh';",
+    "tags": ["sql", "unknown column", "where", "quotes", "string", "column"]
+  },
+  {
+    "id": "sql-ambiguous-column",
+    "title": "Column 'id' in field list is ambiguous (JOIN)",
+    "language": "SQL",
+    "cause": {
+      "hinglish": "JOIN mein dono tables ke paas same naam ka column (jaise 'id') hai, toh SQL confuse ho gaya ki kis table ka 'id' lena hai.",
+      "english": "Multiple joined tables have a column with the same name, so SQL needs a table prefix."
+    },
+    "fix": {
+      "hinglish": "Column se pehle table name ya alias lagao: users.id ya u.id.",
+      "english": "Qualify the column with its table name or alias, e.g., u.id."
+    },
+    "example_bad": "SELECT id, name FROM users u JOIN orders o ON u.id = o.user_id;",
+    "example_good": "SELECT u.id, u.name FROM users u JOIN orders o ON u.id = o.user_id;",
+    "tags": ["sql", "ambiguous", "join", "alias", "column", "id"]
+  },
+  {
+    "id": "sql-update-without-where",
+    "title": "UPDATE / DELETE modified every row in the table!",
+    "language": "SQL",
+    "cause": {
+      "hinglish": "UPDATE ya DELETE query mein WHERE condition lagana bhul gaye, jisse poore table ka data badal gaya ya delete ho gaya.",
+      "english": "Running UPDATE or DELETE without a WHERE clause applies the change to every row in the table."
+    },
+    "fix": {
+      "hinglish": "Hamesha pehle SELECT * FROM table WHERE ... chalake rows check karo, phir WHERE ke saath UPDATE/DELETE chalao.",
+      "english": "Always add a specific WHERE id = ... filter (and preview rows with SELECT first)."
+    },
+    "example_bad": "DELETE FROM users;",
+    "example_good": "DELETE FROM users WHERE id = 5;",
+    "tags": ["sql", "delete", "update", "where", "all rows", "data loss"]
+  },
+  {
+    "id": "sql-null-equals",
+    "title": "WHERE col = NULL returns 0 rows",
+    "language": "SQL",
+    "cause": {
+      "hinglish": "SQL mein NULL kisi ke barabar nahi hota — even NULL = NULL bhi unknown hota hai.",
+      "english": "In SQL, '= NULL' evaluates to UNKNOWN, not true, so rows with NULL values are skipped."
+    },
+    "fix": {
+      "hinglish": "'= NULL' ki jagah 'IS NULL' aur '!= NULL' ki jagah 'IS NOT NULL' use karo.",
+      "english": "Use 'IS NULL' or 'IS NOT NULL' instead of '=' or '!='."
+    },
+    "example_bad": "SELECT * FROM students WHERE email = NULL;",
+    "example_good": "SELECT * FROM students WHERE email IS NULL;",
+    "tags": ["sql", "null", "is null", "empty", "khali", "0 rows"]
+  },
+  {
+    "id": "sql-group-by",
+    "title": "Expression not in GROUP BY clause",
+    "language": "SQL",
+    "cause": {
+      "hinglish": "SELECT mein jo normal column likha hai (aggregate COUNT/SUM ke bina), woh GROUP BY list mein missing hai.",
+      "english": "Every non-aggregated column in SELECT must appear in the GROUP BY clause."
+    },
+    "fix": {
+      "hinglish": "Har non-aggregated column ko GROUP BY mein add karo.",
+      "english": "Include all non-aggregated selected columns inside GROUP BY."
+    },
+    "example_bad": "SELECT dept, name, COUNT(*) FROM emp GROUP BY dept;",
+    "example_good": "SELECT dept, COUNT(*) FROM emp GROUP BY dept;",
+    "tags": ["sql", "group by", "count", "sum", "aggregate"]
+  },
+  {
+    "id": "sql-unique-constraint",
+    "title": "UNIQUE / PRIMARY KEY constraint failed",
+    "language": "SQL",
+    "cause": {
+      "hinglish": "Table mein pehle se exist karne wali duplicate id ya email dobara INSERT karne ki koshish ki.",
+      "english": "You tried to insert a value that duplicates an existing PRIMARY KEY or UNIQUE column."
+    },
+    "fix": {
+      "hinglish": "AUTO_INCREMENT / SERIAL columns ko INSERT mein chhod do ya naya unique value pass karo.",
+      "english": "Omit auto-increment IDs on INSERT or supply a unique value."
+    },
+    "example_bad": "INSERT INTO users (id, email) VALUES (1, 'a@b.com'); -- 1 already exists",
+    "example_good": "INSERT INTO users (email) VALUES ('new@b.com');",
+    "tags": ["sql", "primary key", "unique", "duplicate", "constraint", "insert"]
+  }
+]

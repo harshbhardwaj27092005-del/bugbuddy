@@ -1,0 +1,91 @@
+/* ==========================================================================
+   BugBuddy Design System Tokens
+   Default theme: Dark
+   Light theme hook: [data-theme="light"] (toggle wired in a later step)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Core Surfaces */
+  --bg-app: #10151C;
+  --bg-chrome: rgba(16, 21, 28, 0.94);
+  --bg-card: #1A222D;
+  --bg-card-hover: #212B39;
+  --bg-code: #0B0F14;
+  --border-default: #2E3A48;
+  --border-subtle: rgba(232, 237, 242, 0.08);
+
+  /* Typography Colors */
+  --text-heading: #FFFFFF;
+  --text-primary: #E8EDF2;
+  --text-muted: #9AA7B5;
+  --text-on-accent: #10151C;
+
+  /* Semantic Accents */
+  --accent-green: #B6F04A;
+  --accent-green-hover: #C5F567;
+  --accent-green-soft: rgba(182, 240, 74, 0.14);
+  --color-error: #FF8A8A;
+  --color-error-soft: rgba(255, 138, 138, 0.14);
+  --color-info: #7DB8FF;
+  --color-info-soft: rgba(125, 184, 255, 0.14);
+
+  /* Font Families */
+  --font-heading: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+
+  /* Radii */
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --radius-btn-lg: 14px;
+  --radius-chip: 22px;
+  --radius-code: 12px;
+
+  /* Sizing & Accessibility */
+  --shell-max-width: 390px;
+  --touch-min: 44px;
+  --bottom-nav-height: 70px;
+  --header-height: 60px;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Elevation & Focus */
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --focus-ring: 2px solid var(--accent-green);
+  --focus-offset: 2px;
+}
+
+/* Prepared Light Theme Hook (toggled via header theme chip) */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-app: #F4F7FA;
+  --bg-chrome: rgba(244, 247, 250, 0.94);
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #EDF2F7;
+  --bg-code: #EEF2F6;
+  --border-default: #CBD5E1;
+  --border-subtle: rgba(16, 21, 28, 0.06);
+
+  --text-heading: #0F172A;
+  --text-primary: #1E293B;
+  --text-muted: #475569;
+  --text-on-accent: #10151C;
+
+  --accent-green: #4A7500;
+  --accent-green-hover: #3B5E00;
+  --accent-green-soft: rgba(74, 117, 0, 0.14);
+  --color-error: #B91C1C;
+  --color-error-soft: rgba(185, 28, 28, 0.10);
+  --color-info: #1D4ED8;
+  --color-info-soft: rgba(29, 78, 216, 0.10);
+  --shadow-card: 0 8px 20px rgba(15, 23, 42, 0.08);
+  --focus-ring: 2px solid #4A7500;
+}
