@@ -1,7 +1,8 @@
 """Backend-only LLM integration (Claude primary, optional Gemini fallback)."""
 
 import os
-from typing import Dict
+import re
+from typing import Dict, List
 
 import httpx
 
@@ -9,7 +10,32 @@ from services.json_parser import AIResponseParseError, parse_explanation_json
 from services.prompts import LangMode, LevelMode, build_system_prompt, build_user_prompt
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
+GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 GEMINI_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+DEFAULT_GEMINI_MODEL = "gemini-3.6-flash"
+GEMINI_FALLBACK_MODELS = (
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-flash-latest",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+)
+_EXCLUDED_GEMINI_TOKENS = (
+    "tts",
+    "imagen",
+    "veo",
+    "embedding",
+    "aqa",
+    "audio",
+    "live",
+    "robotics",
+    "computer-use",
+    "customtools",
+)
+# Cache discovered working model per (key-prefix, configured-model) across warm requests.
+_RESOLVED_GEMINI_MODEL: Dict[str, str] = {}
 
 
 class AIServiceError(Exception):
@@ -95,6 +121,50 @@ async def _call_anthropic(
     return raw_text
 
 
+def _is_usable_text_gemini_model(model_id: str) -> bool:
+    """Return True if a Gemini model ID looks like a general text/JSON Flash or Pro model."""
+    low = model_id.lower()
+    return "gemini" in low and not any(tok in low for tok in _EXCLUDED_GEMINI_TOKENS)
+
+
+def _gemini_model_priority(model_id: str) -> tuple:
+    """Sort key preferring newer stable Flash models over Lite/Preview/Pro variants."""
+    low = model_id.lower()
+    ver_match = re.search(r"(\d+(?:\.\d+)?)", low)
+    ver = float(ver_match.group(1)) if ver_match else 0.0
+    tier = 2 if "flash" in low and "lite" not in low else (1 if "flash" in low else 0)
+    stable = 0 if ("preview" in low or "exp" in low) else 1
+    return (tier, stable, ver)
+
+
+async def _discover_gemini_models(client: httpx.AsyncClient, api_key: str) -> List[str]:
+    """Query Gemini models.list to find active generateContent models for this API key."""
+    getter = getattr(client, "get", None)
+    if getter is None:
+        return []
+    try:
+        resp = await getter(GEMINI_MODELS_URL, headers={"x-goog-api-key": api_key})
+    except httpx.RequestError:
+        return []
+    if getattr(resp, "status_code", 0) != 200:
+        return []
+
+    raw_models = (resp.json() or {}).get("models") or []
+    usable: List[str] = []
+    for entry in raw_models:
+        if not isinstance(entry, dict):
+            continue
+        methods = entry.get("supportedGenerationMethods") or []
+        if "generateContent" not in methods:
+            continue
+        name = str(entry.get("name", "")).removeprefix("models/").strip()
+        if name and _is_usable_text_gemini_model(name):
+            usable.append(name)
+
+    usable.sort(key=_gemini_model_priority, reverse=True)
+    return usable
+
+
 async def _call_gemini(
     api_key: str,
     model: str,
@@ -102,14 +172,13 @@ async def _call_gemini(
     user_prompt: str,
     json_mode: bool = True,
 ) -> str:
-    url = GEMINI_URL_TEMPLATE.format(model=model)
     headers = {
         "x-goog-api-key": api_key,
         "content-type": "application/json",
     }
     gen_config: Dict[str, object] = {
         "temperature": 0.2 if json_mode else 0.4,
-        "maxOutputTokens": 2048 if json_mode else 500,
+        "maxOutputTokens": 4096 if json_mode else 600,
     }
     if json_mode:
         gen_config["responseMimeType"] = "application/json"
@@ -120,9 +189,29 @@ async def _call_gemini(
         "generationConfig": gen_config,
     }
 
+    cache_key = f"{api_key[:8]}:{model}"
+    active_model = _RESOLVED_GEMINI_MODEL.get(cache_key, model)
+
     try:
         async with httpx.AsyncClient(timeout=25.0) as client:
-            resp = await client.post(url, headers=headers, json=payload)
+            resp = await client.post(
+                GEMINI_URL_TEMPLATE.format(model=active_model),
+                headers=headers,
+                json=payload,
+            )
+            if resp.status_code == 404:
+                discovered = await _discover_gemini_models(client, api_key)
+                candidates = list(dict.fromkeys([*discovered, *GEMINI_FALLBACK_MODELS]))
+                for candidate in [c for c in candidates if c != active_model][:8]:
+                    resp = await client.post(
+                        GEMINI_URL_TEMPLATE.format(model=candidate),
+                        headers=headers,
+                        json=payload,
+                    )
+                    if resp.status_code != 404:
+                        if resp.status_code < 400:
+                            _RESOLVED_GEMINI_MODEL[cache_key] = candidate
+                        break
     except httpx.TimeoutException as exc:
         raise AIServiceError(504, "AI server timed out. Please try again shortly.") from exc
     except httpx.RequestError as exc:
@@ -153,7 +242,7 @@ async def _call_active_model(system_prompt: str, user_prompt: str, json_mode: bo
         model = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-20250514").strip() or "claude-sonnet-4-20250514"
         return await _call_anthropic(anthropic_key, model, system_prompt, user_prompt)
     if gemini_key:
-        model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
         return await _call_gemini(gemini_key, model, system_prompt, user_prompt, json_mode=json_mode)
 
     raise AIServiceError(

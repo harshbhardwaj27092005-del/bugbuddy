@@ -13,7 +13,13 @@ if str(BACKEND_DIR) not in sys.path:
 
 from main import app  # noqa: E402
 from routes.explain import rate_limiter  # noqa: E402
-from services.ai_explainer import AIServiceError, explain_code_with_ai, get_active_provider  # noqa: E402
+from services.ai_explainer import (  # noqa: E402
+    DEFAULT_GEMINI_MODEL,
+    _RESOLVED_GEMINI_MODEL,
+    AIServiceError,
+    explain_code_with_ai,
+    get_active_provider,
+)
 from services.json_parser import AIResponseParseError, parse_explanation_json  # noqa: E402
 from services.prompts import build_system_prompt  # noqa: E402
 from services.rate_limiter import IPRateLimiter  # noqa: E402
@@ -296,8 +302,10 @@ def _run_coro_sync(coro):
 
 
 def test_gemini_fallback_selected_and_succeeds(monkeypatch):
+    _RESOLVED_GEMINI_MODEL.clear()
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     monkeypatch.setenv("GEMINI_API_KEY", "AIzaFakeGeminiTestKey999")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
     assert get_active_provider() == "gemini"
 
     captured = {}
@@ -332,10 +340,72 @@ def test_gemini_fallback_selected_and_succeeds(monkeypatch):
     with patch("services.ai_explainer.httpx.AsyncClient", FakeClient):
         result = _run_coro_sync(explain_code_with_ai("for i in range(5)", "python", "hinglish", "beginner"))
 
+    _RESOLVED_GEMINI_MODEL.clear()
     assert result == SAMPLE_RESPONSE
-    assert "gemini-2.5-flash" in captured["url"]
+    assert DEFAULT_GEMINI_MODEL in captured["url"]
     assert captured["headers"].get("x-goog-api-key") == "AIzaFakeGeminiTestKey999"
     assert captured["json"]["generationConfig"]["responseMimeType"] == "application/json"
+
+
+def test_gemini_404_auto_discovers_and_caches_working_model(monkeypatch):
+    _RESOLVED_GEMINI_MODEL.clear()
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    monkeypatch.setenv("GEMINI_API_KEY", "AIzaAutoDiscoverKey123")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+
+    posted_urls = []
+
+    class FakeResp:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+            self.text = json.dumps(payload)
+
+        def json(self):
+            return self._payload
+
+    class FakeClient:
+        def __init__(self, **_kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return False
+
+        async def get(self, _url, headers=None):
+            return FakeResp(
+                200,
+                {
+                    "models": [
+                        {"name": "models/gemini-2.5-flash-tts", "supportedGenerationMethods": ["generateContent"]},
+                        {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": ["generateContent"]},
+                        {"name": "models/embedding-001", "supportedGenerationMethods": ["embedContent"]},
+                    ]
+                },
+            )
+
+        async def post(self, url, headers=None, json=None):
+            posted_urls.append(url)
+            if "gemini-3.8-flash" in url:
+                return FakeResp(
+                    200,
+                    {"candidates": [{"content": {"parts": [{"text": json_module_dumps(SAMPLE_RESPONSE)}]}}]},
+                )
+            return FakeResp(404, {"error": {"message": "Model not found"}})
+
+    json_module_dumps = json.dumps
+    with patch("services.ai_explainer.httpx.AsyncClient", FakeClient):
+        first = _run_coro_sync(explain_code_with_ai("for i in range(5)", "python", "hinglish", "beginner"))
+        second = _run_coro_sync(explain_code_with_ai("for i in range(5)", "python", "hinglish", "beginner"))
+
+    _RESOLVED_GEMINI_MODEL.clear()
+    assert first == SAMPLE_RESPONSE
+    assert second == SAMPLE_RESPONSE
+    assert DEFAULT_GEMINI_MODEL in posted_urls[0]
+    assert "gemini-3.8-flash" in posted_urls[1]
+    assert len(posted_urls) == 3 and "gemini-3.8-flash" in posted_urls[2]
 
 
 def test_gemini_invalid_key_400_returns_friendly_error(monkeypatch):
