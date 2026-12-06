@@ -178,7 +178,7 @@ async def _call_gemini(
     }
     gen_config: Dict[str, object] = {
         "temperature": 0.2 if json_mode else 0.4,
-        "maxOutputTokens": 4096 if json_mode else 600,
+        "maxOutputTokens": 4096 if json_mode else 2048,
     }
     if json_mode:
         gen_config["responseMimeType"] = "application/json"
