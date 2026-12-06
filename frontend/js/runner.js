@@ -15,6 +15,20 @@
     sql: 'SQL'
   };
 
+  const ERROR_HEAD_RE = /^\s*(Traceback \(most recent call last\):|(NameError|SyntaxError|IndentationError|TypeError|ValueError|ZeroDivisionError|IndexError|KeyError|AttributeError|ModuleNotFoundError|ImportError|RuntimeError|RecursionError|ReferenceError|RangeError|URIError|EvalError|Uncaught \w*Error|Exception in thread|fatal error)\s*:)/im;
+
+  function isLikelyErrorOrTraceback(rawCode) {
+    const sample = String(rawCode || '').trim();
+    if (!sample) return false;
+    if (/Traceback\s*\(most recent call last\):/i.test(sample)) return true;
+    if (/^\s*File\s+"[^"]+",\s+line\s+\d+/m.test(sample)) return true;
+    if (!ERROR_HEAD_RE.test(sample)) return false;
+
+    const nonEmptyLines = sample.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    const hasRunnableCode = /\b(def|function|const|let|var|for|while|print|console\.log|int\s+main|printf|public\s+static)\b|<[a-z]+[\s>]/i.test(sample);
+    return !hasRunnableCode || nonEmptyLines.length <= 3;
+  }
+
   function detectLanguageHeuristic(code, selectedLang) {
     if (selectedLang && selectedLang !== 'auto') {
       return selectedLang;
@@ -160,7 +174,17 @@
     const clearConsoleBtn = document.getElementById('run-clear-console-btn');
     const errorCardEl = document.getElementById('run-error-card');
     const errorTitleEl = document.getElementById('run-error-title');
+    const errorHintEl = document.getElementById('run-error-hint');
     const errorTextEl = document.getElementById('run-error-text');
+    const explainFeedbackEl = document.getElementById('run-explain-feedback');
+    const explainFeedbackTextEl = document.getElementById('run-explain-feedback-text');
+    const explainRetryBtn = document.getElementById('run-explain-retry-btn');
+    const inlineExplainEl = document.getElementById('run-inline-explain');
+    const inlineTitleEl = document.getElementById('run-inline-explain-title');
+    const inlineWhatEl = document.getElementById('run-inline-what');
+    const inlineFixDescEl = document.getElementById('run-inline-fix-desc');
+    const inlineFixCodeEl = document.getElementById('run-inline-fix-code');
+    const openFullResultBtn = document.getElementById('run-open-full-result-btn');
     const explainErrBtn = document.getElementById('run-explain-error-btn');
     const explainErrSpinner = document.getElementById('run-explain-spinner');
     const explainErrText = document.getElementById('run-explain-btn-text');
@@ -175,6 +199,8 @@
     let consoleLines = [];
     let capturedErrors = [];
     let isExplainingFromRun = false;
+    let lastInlineResult = null;
+    let lastInlinePayload = null;
 
     function stopActiveExecution() {
       if (activeTimeout !== null) {
@@ -258,10 +284,33 @@
       }
     }
 
+    function setRunExplainFeedback(message, kind, canRetry) {
+      if (!explainFeedbackEl) return;
+      if (!message) {
+        explainFeedbackEl.hidden = true;
+        if (explainFeedbackTextEl) explainFeedbackTextEl.textContent = '';
+        if (explainRetryBtn) explainRetryBtn.hidden = true;
+        return;
+      }
+      if (explainFeedbackTextEl) explainFeedbackTextEl.textContent = message;
+      if (explainRetryBtn) explainRetryBtn.hidden = !canRetry;
+      explainFeedbackEl.className = `feedback-banner feedback-banner--${kind || 'info'}`;
+      explainFeedbackEl.hidden = false;
+    }
+
+    function clearInlineExplain() {
+      lastInlineResult = null;
+      lastInlinePayload = null;
+      setRunExplainFeedback('', 'info', false);
+      if (inlineExplainEl) inlineExplainEl.hidden = true;
+      if (errorHintEl) errorHintEl.hidden = true;
+    }
+
     function clearConsole() {
       consoleLines = [];
       capturedErrors = [];
       consoleBodyEl.textContent = '';
+      clearInlineExplain();
       updateErrorCard();
     }
 
@@ -418,6 +467,32 @@
 
       renderReadOnlyCode(job.code);
 
+      if (isLikelyErrorOrTraceback(job.code)) {
+        const tone = job.lang_mode === 'english' ? 'english' : 'hinglish';
+        selectTab('console');
+        if (previewNote) {
+          previewNote.hidden = false;
+          previewNote.textContent = 'Preview is available for HTML/CSS runs.';
+        }
+        if (previewSlot) previewSlot.textContent = '';
+        appendConsole(
+          'info',
+          tone === 'english'
+            ? '[info] Input looks like an error/traceback, not runnable source code.'
+            : '[info] Yeh runnable code nahi, ek error message / traceback lag raha hai.'
+        );
+        appendConsole('error', job.code.trim());
+        if (errorHintEl) {
+          errorHintEl.textContent =
+            tone === 'english'
+              ? 'Run executes source code. Since you pasted an error message, here is the raw error and explanation:'
+              : 'Run code chalane ke liye hai. Tumne error paste kiya tha — neeche asli error aur uska explanation dekho:';
+          errorHintEl.hidden = false;
+        }
+        runExplainFromCard({ inline: true });
+        return;
+      }
+
       if (effectiveLang === 'javascript') {
         runJavaScript(job.code, runId);
       } else if (effectiveLang === 'htmlcss') {
@@ -501,41 +576,102 @@
       });
     }
 
-    if (explainErrBtn) {
-      explainErrBtn.addEventListener('click', async () => {
-        if (!currentJob || isExplainingFromRun) return;
-        isExplainingFromRun = true;
-        explainErrBtn.disabled = true;
-        if (explainErrSpinner) explainErrSpinner.hidden = false;
-        if (explainErrText) {
-          explainErrText.textContent =
-            currentJob.lang_mode === 'english' ? 'Explaining...' : 'Samjha rahe hain...';
-        }
+    function explainStageMsg(stage, tone) {
+      const isEn = tone === 'english';
+      if (stage === 'waking') {
+        return isEn
+          ? 'Waking up AI backend server (may take a few seconds)...'
+          : 'AI server wake up ho raha hai, kuch seconds rukho...';
+      }
+      if (stage === 'slow') {
+        return isEn
+          ? 'Still working on explanation (25s timeout)...'
+          : 'Explanation aa raha hai (25s timeout)...';
+      }
+      return isEn ? 'Generating explanation...' : 'Explanation taiyar ho raha hai...';
+    }
 
-        const maxLen = (global.BugBuddy.constants && global.BugBuddy.constants.MAX_INPUT_LENGTH) || 10000;
-        const errSuffix = `\n\n--- Captured Error ---\n${capturedErrors.join('\n')}`;
-        const codeHead = currentJob.code.slice(0, Math.max(0, maxLen - errSuffix.length));
-        const combinedCode = `${codeHead}${errSuffix}`.slice(0, maxLen);
+    async function runExplainFromCard(opts) {
+      if (!currentJob || isExplainingFromRun) return;
+      const inlineMode = Boolean(opts && opts.inline);
+      const tone = currentJob.lang_mode === 'english' ? 'english' : 'hinglish';
 
-        const combinedPayload = {
-          code: combinedCode,
-          language: currentJob.language || 'auto',
-          lang_mode: currentJob.lang_mode || 'hinglish',
-          level: currentJob.level || 'beginner'
-        };
+      isExplainingFromRun = true;
+      if (explainErrBtn) explainErrBtn.disabled = true;
+      if (explainErrSpinner) explainErrSpinner.hidden = false;
+      if (explainErrText) {
+        explainErrText.textContent = tone === 'english' ? 'Explaining...' : 'Samjha rahe hain...';
+      }
 
-        try {
-          const resultData = await global.BugBuddy.api.explainError(combinedPayload);
-          if (global.BugBuddy.result) {
-            global.BugBuddy.result.show(resultData, combinedPayload);
+      const maxLen = (global.BugBuddy.constants && global.BugBuddy.constants.MAX_INPUT_LENGTH) || 10000;
+      const errBlock = capturedErrors.join('\n');
+      const alreadySame = errBlock.trim() === String(currentJob.code || '').trim();
+      const combinedCode = alreadySame
+        ? String(currentJob.code || '').slice(0, maxLen)
+        : `${String(currentJob.code || '').slice(0, Math.max(0, maxLen - errBlock.length - 26))}\n\n--- Captured Error ---\n${errBlock}`.slice(0, maxLen);
+
+      const combinedPayload = {
+        code: combinedCode,
+        language: currentJob.language || 'auto',
+        lang_mode: tone,
+        level: currentJob.level || 'beginner'
+      };
+
+      try {
+        const resultData = await global.BugBuddy.api.explainError(combinedPayload, {
+          timeoutMs: 25000,
+          onStageChange: (stage) => {
+            if (isExplainingFromRun) {
+              setRunExplainFeedback(explainStageMsg(stage, tone), 'info', false);
+            }
           }
-        } catch (err) {
-          appendConsole('error', (err && err.message) || 'Could not contact /api/explain.');
-        } finally {
-          isExplainingFromRun = false;
-          explainErrBtn.disabled = false;
-          if (explainErrSpinner) explainErrSpinner.hidden = true;
-          if (explainErrText) explainErrText.textContent = 'Explain this error';
+        });
+        setRunExplainFeedback('', 'info', false);
+        lastInlineResult = resultData;
+        lastInlinePayload = combinedPayload;
+
+        if (inlineMode && inlineExplainEl) {
+          if (inlineTitleEl) {
+            inlineTitleEl.textContent =
+              tone === 'english' ? 'Explanation & Example Fix' : 'Explanation aur Example Fix';
+          }
+          if (inlineWhatEl) inlineWhatEl.textContent = resultData.what_happened || '';
+          if (inlineFixDescEl) inlineFixDescEl.textContent = resultData.fix_explanation || '';
+          if (inlineFixCodeEl) inlineFixCodeEl.textContent = resultData.fixed_code || '';
+          inlineExplainEl.hidden = false;
+        } else if (global.BugBuddy.result) {
+          global.BugBuddy.result.show(resultData, combinedPayload);
+        }
+      } catch (err) {
+        const msg =
+          (err && err.message) ||
+          (tone === 'english'
+            ? 'Could not get explanation. Raw error is still visible above — tap Retry.'
+            : 'Explanation nahi aa paaya. Asli error upar dikh raha hai — Retry dabao.');
+        setRunExplainFeedback(msg, 'error', true);
+      } finally {
+        isExplainingFromRun = false;
+        if (explainErrBtn) explainErrBtn.disabled = false;
+        if (explainErrSpinner) explainErrSpinner.hidden = true;
+        if (explainErrText) explainErrText.textContent = 'Explain this error';
+      }
+    }
+
+    if (explainErrBtn) {
+      explainErrBtn.addEventListener('click', () => runExplainFromCard({ inline: false }));
+    }
+
+    if (explainRetryBtn) {
+      explainRetryBtn.addEventListener('click', () => {
+        const shouldInline = Boolean(currentJob && isLikelyErrorOrTraceback(currentJob.code));
+        runExplainFromCard({ inline: shouldInline });
+      });
+    }
+
+    if (openFullResultBtn) {
+      openFullResultBtn.addEventListener('click', () => {
+        if (lastInlineResult && lastInlinePayload && global.BugBuddy.result) {
+          global.BugBuddy.result.show(lastInlineResult, lastInlinePayload);
         }
       });
     }
@@ -572,6 +708,7 @@
       if (controller) controller.run(job);
     },
     detectLanguageHeuristic,
+    isLikelyErrorOrTraceback,
     guardSyncLoops
   };
 })(window);

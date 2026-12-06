@@ -1,7 +1,7 @@
 /**
  * BugBuddy Pyodide Web Worker
  * Lazily loads Pyodide from CDN only when the user runs Python code.
- * Running inside a dedicated Worker allows instant termination on infinite loops.
+ * Formats tracebacks cleanly to omit internal worker/wrapper frames.
  */
 /* global importScripts, loadPyodide */
 'use strict';
@@ -30,6 +30,7 @@ self.addEventListener('message', async (event) => {
 
   try {
     const pyodide = await ensurePyodide();
+    self.postMessage({ type: 'status', text: 'Running Python...' });
     self.postMessage({ type: 'ready', runId });
 
     pyodide.globals.set('__bugbuddy_user_code', code);
@@ -43,10 +44,31 @@ sys.stdout, sys.stderr = _buf_out, _buf_err
 _ns = {"__name__": "__main__"}
 _ok = True
 try:
-    exec(compile(__bugbuddy_user_code, "<bugbuddy>", "exec"), _ns)
-except Exception:
+    _compiled = compile(__bugbuddy_user_code, "main.py", "exec")
+    exec(_compiled, _ns)
+except SyntaxError as exc:
     _ok = False
-    traceback.print_exc(file=_buf_err)
+    _lines = []
+    _ln = getattr(exc, "lineno", None)
+    _lines.append(f'  File "main.py", line {_ln}' if _ln else '  File "main.py"')
+    _src_line = (getattr(exc, "text", None) or "").rstrip("\\r\\n")
+    if _src_line:
+        _lines.append(f"    {_src_line}")
+        _offset = getattr(exc, "offset", None)
+        if isinstance(_offset, int) and _offset > 0:
+            _lines.append("    " + (" " * (_offset - 1)) + "^")
+    _lines.append(f"{exc.__class__.__name__}: {exc.msg}")
+    _buf_err.write("\\n".join(_lines))
+except Exception as exc:
+    _ok = False
+    _tb_frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == "main.py"]
+    _out_lines = ["Traceback (most recent call last):"]
+    for _frame in _tb_frames:
+        _out_lines.append(f'  File "{_frame.filename}", line {_frame.lineno}, in {_frame.name}')
+        if _frame.line:
+            _out_lines.append(f"    {_frame.line}")
+    _out_lines.append(f"{exc.__class__.__name__}: {exc}")
+    _buf_err.write("\\n".join(_out_lines))
 finally:
     sys.stdout, sys.stderr = _old_out, _old_err
 (_ok, _buf_out.getvalue(), _buf_err.getvalue())

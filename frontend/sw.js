@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'bugbuddy-v2';
+const CACHE_VERSION = 'bugbuddy-v3';
 
 const PRECACHE_URLS = [
   './',

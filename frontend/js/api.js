@@ -1,9 +1,11 @@
 /**
  * BugBuddy API Client
- * Calls FastAPI POST /api/explain cleanly and maps failures to friendly messages.
+ * Calls FastAPI POST /api/explain and /api/duck with staged loading feedback & clean timeouts.
  */
 (function (global) {
   'use strict';
+
+  const DEFAULT_TIMEOUT_MS = 25000;
 
   function resolveApiBase() {
     if (typeof global.BUGBUDDY_API_BASE === 'string' && global.BUGBUDDY_API_BASE.trim()) {
@@ -28,12 +30,16 @@
 
   function friendlyNetworkError(tone) {
     if (tone === 'english') {
-      return 'Could not connect to BugBuddy backend (http://127.0.0.1:8000). Make sure the FastAPI server is running.';
+      return 'Could not reach BugBuddy backend. Check your connection and tap Retry.';
     }
-    return 'BugBuddy backend se connect nahi ho paaya (port 8000). Check karo ki FastAPI server chal raha hai.';
+    return 'BugBuddy backend se connect nahi ho paaya. Internet check karke Retry dabao.';
   }
 
-  async function postJson(endpointPath, bodyPayload, langMode) {
+  async function postJson(endpointPath, bodyPayload, langMode, options) {
+    const opts = options || {};
+    const timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : DEFAULT_TIMEOUT_MS;
+    const onStageChange = typeof opts.onStageChange === 'function' ? opts.onStageChange : null;
+
     const base = resolveApiBase();
     if (!base) {
       throw new Error(
@@ -45,8 +51,15 @@
 
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     const timeoutId = controller
-      ? global.setTimeout(() => controller.abort(), 30000)
+      ? global.setTimeout(() => controller.abort(), timeoutMs)
       : null;
+
+    const stageTimers = [];
+    if (onStageChange) {
+      onStageChange('start');
+      stageTimers.push(global.setTimeout(() => onStageChange('waking'), 4500));
+      stageTimers.push(global.setTimeout(() => onStageChange('slow'), 13000));
+    }
 
     try {
       const response = await global.fetch(`${base}${endpointPath}`, {
@@ -70,19 +83,21 @@
         const msg =
           (data && (data.error || data.detail)) ||
           (langMode === 'english'
-            ? `Server returned an error (${response.status}). Please try again.`
-            : `Server ne error diya (${response.status}). Thodi der baad try karo.`);
+            ? `Server returned an error (${response.status}). Please tap Retry.`
+            : `Server ne error diya (${response.status}). Retry dabake dobara try karo.`);
         throw new Error(msg);
       }
 
       return data;
     } catch (err) {
       if (err && err.name === 'AbortError') {
-        throw new Error(
+        const timeoutErr = new Error(
           langMode === 'english'
-            ? 'Request timed out. Please try again.'
-            : 'Request mein zyada time lag gaya. Dobara try karo.'
+            ? 'Explanation timed out after 25s. Your input is preserved — tap Retry.'
+            : '25 second mein jawab nahi aaya. Tumhara code/error safe hai — Retry dabao.'
         );
+        timeoutErr.isTimeout = true;
+        throw timeoutErr;
       }
       if (err instanceof TypeError) {
         throw new Error(friendlyNetworkError(langMode));
@@ -92,10 +107,11 @@
       if (timeoutId !== null) {
         global.clearTimeout(timeoutId);
       }
+      stageTimers.forEach((id) => global.clearTimeout(id));
     }
   }
 
-  async function explainError(payload) {
+  async function explainError(payload, options) {
     return postJson(
       '/api/explain',
       {
@@ -104,11 +120,12 @@
         lang_mode: payload.lang_mode,
         level: payload.level
       },
-      payload.lang_mode
+      payload.lang_mode,
+      options
     );
   }
 
-  async function duckChat(payload) {
+  async function duckChat(payload, options) {
     return postJson(
       '/api/duck',
       {
@@ -118,7 +135,8 @@
         lang_mode: payload.lang_mode || 'hinglish',
         level: payload.level || 'beginner'
       },
-      payload.lang_mode
+      payload.lang_mode,
+      options
     );
   }
 

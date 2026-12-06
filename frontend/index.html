@@ -245,44 +245,33 @@
               </div>
             </div>
 
-            <!-- Inline Validation / Action Feedback -->
-            <div id="home-feedback" class="feedback-banner feedback-banner--info" role="status" aria-live="polite" hidden></div>
+            <!-- Inline Validation / Action Feedback (supports Retry button on timeout/failure) -->
+            <div id="home-feedback" class="feedback-banner feedback-banner--info" role="status" aria-live="polite" hidden>
+              <span id="home-feedback-text" class="feedback-banner__text"></span>
+              <button type="button" id="home-retry-btn" class="mini-btn feedback-retry-btn" hidden>Retry</button>
+            </div>
 
-            <!-- Side-by-Side Actions: Run (1fr) + Explain Error (2fr = 2x wider) -->
+            <!-- Side-by-Side Actions: Run Code (1fr) + Explain Error (2fr) -->
             <div class="action-row">
-              <button type="button" id="run-btn" class="btn btn--secondary">Run</button>
-              <button type="button" id="explain-btn" class="btn btn--primary">
+              <button type="button" id="run-btn" class="btn btn--secondary" title="Run runnable JS, HTML/CSS, or Python code">Run Code</button>
+              <button type="button" id="explain-btn" class="btn btn--primary" title="Explain any error, traceback, or buggy code">
                 <span id="explain-spinner" class="spinner" aria-hidden="true" hidden></span>
                 <span id="explain-btn-text">Explain Error</span>
               </button>
             </div>
-            <button type="button" id="home-duck-btn" class="duck-trigger-btn">
-              Rubber Duck Chat — Baat karke bug dhundho
-            </button>
+            <p id="action-guide" class="action-guide text-muted">
+              <strong>Run Code:</strong> code execute karo &nbsp;•&nbsp; <strong>Explain Error:</strong> error, traceback ya buggy code samjho
+            </p>
+            <div class="home-extra-actions">
+              <button type="button" id="home-duck-btn" class="duck-trigger-btn">
+                Ask Rubber Duck
+              </button>
+              <button type="button" id="practice-bug-btn" class="practice-trigger-btn">
+                <span>Practice a Bug</span>
+                <span id="home-streak-pill" class="status-pill status-pill--success">0d streak</span>
+              </button>
+            </div>
           </form>
-
-          <!-- Daily Bug Challenge, Streak & Badges -->
-          <section class="card challenge-card" aria-labelledby="challenge-title">
-            <div class="challenge-header">
-              <div>
-                <h2 id="challenge-title" class="no-margin">Daily Bug Challenge</h2>
-                <span id="challenge-lang-tag" class="status-pill status-pill--info challenge-lang-pill">Python</span>
-              </div>
-              <div class="challenge-stats">
-                <span id="challenge-streak-pill" class="status-pill status-pill--success">0d streak</span>
-                <span id="challenge-solved-count" class="text-muted challenge-solved-count">0 solved</span>
-              </div>
-            </div>
-
-            <pre id="challenge-code" class="code-block challenge-code"></pre>
-            <div id="challenge-options" class="challenge-options" role="group" aria-label="Bug options"></div>
-            <div id="challenge-feedback" class="feedback-banner feedback-banner--success" role="status" aria-live="polite" hidden></div>
-
-            <div class="challenge-footer">
-              <div id="challenge-badges-list" class="badge-shelf" aria-label="Earned badges"></div>
-              <button type="button" id="challenge-next-btn" class="mini-btn">Next bug</button>
-            </div>
-          </section>
         </section>
 
         <!-- VIEW 2: RESULT SCREEN -->
@@ -298,23 +287,24 @@
               <button type="button" id="result-back-btn" class="btn btn--secondary btn--compact" aria-label="Back to Home">
                 Back
               </button>
-              <div class="result-topbar__right">
-                <button type="button" id="result-duck-btn" class="mini-btn" aria-label="Discuss bug in Rubber Duck chat">
-                  Ask Duck
-                </button>
-                <button type="button" id="result-share-btn" class="mini-btn" aria-label="Copy shareable fix link">
-                  Share link
-                </button>
-                <button type="button" id="result-export-md-btn" class="mini-btn" aria-label="Export report as Markdown">
-                  Export .md
-                </button>
-                <button type="button" id="result-export-pdf-btn" class="mini-btn" aria-label="Export report as PDF">
-                  Export PDF
-                </button>
-                <button type="button" id="result-save-btn" class="chip chip--compact" aria-pressed="false">
-                  Save
-                </button>
-              </div>
+              <button type="button" id="result-save-btn" class="chip chip--compact" aria-pressed="false">
+                Save
+              </button>
+            </div>
+
+            <div class="result-actions-grid" role="group" aria-label="Result actions">
+              <button type="button" id="result-duck-btn" class="mini-btn result-action-btn" aria-label="Discuss bug in Rubber Duck chat">
+                Ask Duck
+              </button>
+              <button type="button" id="result-share-btn" class="mini-btn result-action-btn" aria-label="Copy shareable fix link">
+                Share link
+              </button>
+              <button type="button" id="result-export-md-btn" class="mini-btn result-action-btn" aria-label="Export report as Markdown">
+                Export .md
+              </button>
+              <button type="button" id="result-export-pdf-btn" class="mini-btn result-action-btn" aria-label="Export report as PDF">
+                Export PDF
+              </button>
             </div>
 
             <div class="print-only-header">
@@ -340,6 +330,10 @@
               <h2 id="result-fix-title" class="card-title card-title--green">Kaise fix karein?</h2>
               <p id="result-fix-body" class="result-body"></p>
               <p id="result-diff-summary" class="diff-summary text-muted" hidden></p>
+              <div id="example-fix-banner" class="feedback-banner feedback-banner--info example-fix-banner" hidden>
+                <span id="example-fix-badge" class="status-pill status-pill--info">Example Fix</span>
+                <span id="example-fix-note" class="example-fix-note"></span>
+              </div>
 
               <div class="code-panel">
                 <div class="code-panel__bar">
@@ -450,10 +444,24 @@
             <div id="run-preview-slot"></div>
           </div>
 
-          <!-- Error Caught Card -> Auto Explain -->
+          <!-- Error Caught Card -> Readable Error, Inline Explanation & Retry -->
           <article id="run-error-card" class="card run-error-card" aria-labelledby="run-error-title" hidden>
             <h2 id="run-error-title" class="card-title run-error-title">Error mila!</h2>
-            <pre id="run-error-text" class="code-block"></pre>
+            <p id="run-error-hint" class="text-muted small-hint" hidden></p>
+            <pre id="run-error-text" class="code-block error-traceback-block" tabindex="0"></pre>
+            <div id="run-explain-feedback" class="feedback-banner feedback-banner--info" role="status" aria-live="polite" hidden>
+              <span id="run-explain-feedback-text" class="feedback-banner__text"></span>
+              <button type="button" id="run-explain-retry-btn" class="mini-btn feedback-retry-btn" hidden>Retry</button>
+            </div>
+            <div id="run-inline-explain" class="run-inline-explain" hidden>
+              <div class="run-inline-explain__head">
+                <strong id="run-inline-explain-title">Quick Explanation &amp; Example Fix</strong>
+                <button type="button" id="run-open-full-result-btn" class="mini-btn">Full View</button>
+              </div>
+              <p id="run-inline-what" class="result-body no-margin"></p>
+              <p id="run-inline-fix-desc" class="text-muted small-hint"></p>
+              <pre id="run-inline-fix-code" class="code-block" tabindex="0"></pre>
+            </div>
             <div class="run-error-actions">
               <button type="button" id="run-explain-error-btn" class="btn btn--primary run-explain-btn">
                 <span id="run-explain-spinner" class="spinner" aria-hidden="true" hidden></span>
@@ -733,6 +741,42 @@
         >
         <button type="submit" id="duck-send-btn" class="btn btn--primary duck-send-btn">Send</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Practice a Bug (Daily Bug Challenge) Modal -->
+  <div
+    id="challenge-modal"
+    class="diff-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="challenge-title"
+    hidden
+  >
+    <div id="challenge-modal-backdrop" class="diff-modal__backdrop"></div>
+    <div class="diff-modal__dialog challenge-dialog">
+      <div class="diff-modal__header">
+        <div>
+          <h2 id="challenge-title" class="no-margin">Practice a Bug</h2>
+          <div class="challenge-header-pills">
+            <span id="challenge-lang-tag" class="status-pill status-pill--info">Python</span>
+            <span id="challenge-streak-pill" class="status-pill status-pill--success">0d streak</span>
+            <span id="challenge-solved-count" class="text-muted challenge-solved-count">0 solved</span>
+          </div>
+        </div>
+        <button type="button" id="challenge-close-btn" class="mini-btn" aria-label="Close Practice a Bug">Close</button>
+      </div>
+
+      <div class="challenge-modal__body">
+        <pre id="challenge-code" class="code-block challenge-code" tabindex="0"></pre>
+        <div id="challenge-options" class="challenge-options" role="group" aria-label="Bug options"></div>
+        <div id="challenge-feedback" class="feedback-banner feedback-banner--success" role="status" aria-live="polite" hidden></div>
+
+        <div class="challenge-footer">
+          <div id="challenge-badges-list" class="badge-shelf" aria-label="Earned badges"></div>
+          <button type="button" id="challenge-next-btn" class="mini-btn">Next bug</button>
+        </div>
+      </div>
     </div>
   </div>
 </body>

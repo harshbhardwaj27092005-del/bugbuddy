@@ -40,6 +40,9 @@
     const charCountEl = document.getElementById('char-counter');
     const clearBtn = document.getElementById('clear-input-btn');
     const feedbackEl = document.getElementById('home-feedback');
+    const feedbackTextEl = document.getElementById('home-feedback-text');
+    const retryBtn = document.getElementById('home-retry-btn');
+    const actionGuideEl = document.getElementById('action-guide');
     const runBtn = document.getElementById('run-btn');
     const explainBtn = document.getElementById('explain-btn');
     const kbRunBtn = document.getElementById('kb-run-btn');
@@ -58,24 +61,42 @@
     let activeFeedbackKey = null;
     let activeFeedbackKind = 'info';
     let isExplaining = false;
+    let retryCallback = null;
 
-    function showFeedback(messageKey, kind) {
-      const msgs = getMessages(state.get('tone'));
-      activeFeedbackKey = messageKey;
+    function syncActionGuide() {
+      if (!actionGuideEl) return;
+      const isEn = state.get('tone') === 'english';
+      actionGuideEl.textContent = isEn
+        ? 'Run Code: execute JS, HTML/CSS, or Python  •  Explain Error: explain & fix errors or tracebacks'
+        : 'Run Code: apna code chalao (JS/HTML/Python)  •  Explain Error: error, traceback ya buggy code samjho';
+    }
+
+    function setBannerContent(message, kind, onRetry) {
       activeFeedbackKind = kind;
-      feedbackEl.textContent = msgs[messageKey] || '';
+      if (feedbackTextEl) {
+        feedbackTextEl.textContent = String(message || '');
+      } else {
+        feedbackEl.textContent = String(message || '');
+      }
+      retryCallback = typeof onRetry === 'function' ? onRetry : null;
+      if (retryBtn) {
+        retryBtn.hidden = !retryCallback;
+        retryBtn.textContent = state.get('tone') === 'english' ? 'Retry' : 'Retry';
+      }
       feedbackEl.className = `feedback-banner feedback-banner--${kind}`;
       feedbackEl.hidden = false;
       textarea.classList.toggle('code-textarea--error', kind === 'error');
     }
 
-    function showRawFeedback(rawMessage, kind) {
+    function showFeedback(messageKey, kind) {
+      const msgs = getMessages(state.get('tone'));
+      activeFeedbackKey = messageKey;
+      setBannerContent(msgs[messageKey] || '', kind, null);
+    }
+
+    function showRawFeedback(rawMessage, kind, onRetry) {
       activeFeedbackKey = null;
-      activeFeedbackKind = kind;
-      feedbackEl.textContent = String(rawMessage || '');
-      feedbackEl.className = `feedback-banner feedback-banner--${kind}`;
-      feedbackEl.hidden = false;
-      textarea.classList.toggle('code-textarea--error', kind === 'error');
+      setBannerContent(rawMessage, kind, onRetry);
     }
 
     function setLoading(loading) {
@@ -96,9 +117,19 @@
 
     function clearFeedback() {
       activeFeedbackKey = null;
+      retryCallback = null;
       feedbackEl.hidden = true;
-      feedbackEl.textContent = '';
+      if (feedbackTextEl) feedbackTextEl.textContent = '';
+      if (retryBtn) retryBtn.hidden = true;
       textarea.classList.remove('code-textarea--error');
+    }
+
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        if (typeof retryCallback === 'function' && !isExplaining) {
+          retryCallback();
+        }
+      });
     }
 
     function syncChipGroup(buttons, activeValue) {
@@ -157,6 +188,7 @@
     langSelect.value = state.get('language');
     setActiveMethod('type');
     updateCounterAndClamp();
+    syncActionGuide();
 
     // Tone chip group (Hinglish / English)
     toneButtons.forEach((btn) => {
@@ -165,6 +197,7 @@
         if (!val) return;
         state.set('tone', val);
         syncChipGroup(toneButtons, val);
+        syncActionGuide();
         if (activeFeedbackKey && !feedbackEl.hidden) {
           showFeedback(activeFeedbackKey, activeFeedbackKind);
         }
@@ -272,22 +305,48 @@
       return true;
     }
 
+    function stageMessage(stage, tone) {
+      const isEn = tone === 'english';
+      if (stage === 'waking') {
+        return isEn
+          ? 'Waking up BugBuddy AI server (may take a few seconds)...'
+          : 'AI server wake up ho raha hai, kuch seconds rukho...';
+      }
+      if (stage === 'slow') {
+        return isEn
+          ? 'Still generating explanation (timeout at 25s)...'
+          : 'Jawab taiyar ho raha hai (25s timeout)...';
+      }
+      return isEn
+        ? 'Analyzing your code and generating explanation...'
+        : 'AI explanation taiyar ho raha hai...';
+    }
+
     async function handleExplain() {
       if (isExplaining) return false;
       if (!validateBeforeSubmit()) return false;
 
       clearFeedback();
+      const tone = state.get('tone') || 'hinglish';
       const requestPayload = {
         code: textarea.value,
         language: state.get('language') || 'auto',
-        lang_mode: state.get('tone') || 'hinglish',
+        lang_mode: tone,
         level: state.get('level') || 'beginner'
       };
 
       setLoading(true);
       try {
-        const resultData = await global.BugBuddy.api.explainError(requestPayload);
+        const resultData = await global.BugBuddy.api.explainError(requestPayload, {
+          timeoutMs: 25000,
+          onStageChange: (stage) => {
+            if (isExplaining) {
+              showRawFeedback(stageMessage(stage, tone), 'info');
+            }
+          }
+        });
         setLoading(false);
+        clearFeedback();
         if (global.BugBuddy.result) {
           global.BugBuddy.result.show(resultData, requestPayload);
         }
@@ -295,8 +354,9 @@
       } catch (err) {
         setLoading(false);
         showRawFeedback(
-          (err && err.message) || getMessages(state.get('tone')).emptyError,
-          'error'
+          (err && err.message) || getMessages(tone).emptyError,
+          'error',
+          handleExplain
         );
         return false;
       }

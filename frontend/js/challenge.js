@@ -262,6 +262,11 @@
   function init() {
     const { state } = global.BugBuddy;
 
+    const modal = document.getElementById('challenge-modal');
+    const backdrop = document.getElementById('challenge-modal-backdrop');
+    const closeBtn = document.getElementById('challenge-close-btn');
+    const triggerBtn = document.getElementById('practice-bug-btn');
+    const homeStreakPill = document.getElementById('home-streak-pill');
     const streakPill = document.getElementById('challenge-streak-pill');
     const solvedCountEl = document.getElementById('challenge-solved-count');
     const langTagEl = document.getElementById('challenge-lang-tag');
@@ -277,13 +282,29 @@
     let currentIdx = getDailyChallengeIndex(getLocalDateKey());
     let selectedOption = null;
 
+    function openModal() {
+      if (!modal) return;
+      modal.hidden = false;
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeModal() {
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      if (triggerBtn) triggerBtn.focus();
+    }
+
     function getTone() {
       return state && state.get('tone') === 'english' ? 'english' : 'hinglish';
     }
 
     function renderStatsAndBadges() {
+      const streakLabel = `${progress.streak}d streak`;
+      if (homeStreakPill) {
+        homeStreakPill.textContent = streakLabel;
+      }
       if (streakPill) {
-        streakPill.textContent = `${progress.streak}d streak`;
+        streakPill.textContent = streakLabel;
       }
       if (solvedCountEl) {
         solvedCountEl.textContent = `${progress.solvedIds.length} solved`;
@@ -356,9 +377,26 @@
       });
     }
 
+    if (triggerBtn) {
+      triggerBtn.addEventListener('click', openModal);
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeModal);
+    }
+    if (backdrop) {
+      backdrop.addEventListener('click', closeModal);
+    }
+    global.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+
     renderChallenge();
 
     return {
+      open: openModal,
+      close: closeModal,
       refresh() {
         const ch = CHALLENGES[currentIdx];
         const tone = getTone();

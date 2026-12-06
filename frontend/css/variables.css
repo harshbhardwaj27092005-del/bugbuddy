@@ -26,10 +26,13 @@
   --accent-green: #B6F04A;
   --accent-green-hover: #C5F567;
   --accent-green-soft: rgba(182, 240, 74, 0.14);
+  --accent-green-text: #B6F04A;
   --color-error: #FF8A8A;
   --color-error-soft: rgba(255, 138, 138, 0.14);
+  --color-error-text: #FF8A8A;
   --color-info: #7DB8FF;
   --color-info-soft: rgba(125, 184, 255, 0.14);
+  --color-info-text: #7DB8FF;
 
   /* Font Families */
   --font-heading: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -79,13 +82,16 @@
   --text-muted: #475569;
   --text-on-accent: #10151C;
 
-  --accent-green: #4A7500;
-  --accent-green-hover: #3B5E00;
-  --accent-green-soft: rgba(74, 117, 0, 0.14);
+  --accent-green: #3D6600;
+  --accent-green-hover: #2E4F00;
+  --accent-green-soft: #E3F1C7;
+  --accent-green-text: #254100;
   --color-error: #B91C1C;
-  --color-error-soft: rgba(185, 28, 28, 0.10);
+  --color-error-soft: #FEE2E2;
+  --color-error-text: #991B1B;
   --color-info: #1D4ED8;
-  --color-info-soft: rgba(29, 78, 216, 0.10);
+  --color-info-soft: #DBEAFE;
+  --color-info-text: #1E3A8A;
   --shadow-card: 0 8px 20px rgba(15, 23, 42, 0.08);
-  --focus-ring: 2px solid #4A7500;
+  --focus-ring: 2px solid #3D6600;
 }

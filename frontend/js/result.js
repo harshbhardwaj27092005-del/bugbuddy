@@ -20,7 +20,11 @@
       copied: 'Copied!',
       diffView: 'Diff view',
       fixedView: 'Fixed code',
-      originalLabel: 'Your input'
+      exampleFix: 'Example fix',
+      compareDiff: 'Compare diff',
+      originalLabel: 'Your input',
+      originalErrorLabel: 'Original error / input',
+      exampleNote: 'Tumne error message diya tha, isliye ye direct line patch nahi balki ek complete example fix hai:'
     },
     english: {
       what: 'What happened?',
@@ -35,7 +39,11 @@
       copied: 'Copied!',
       diffView: 'Diff view',
       fixedView: 'Fixed code',
-      originalLabel: 'Your input'
+      exampleFix: 'Example fix',
+      compareDiff: 'Compare diff',
+      originalLabel: 'Your input',
+      originalErrorLabel: 'Original error / input',
+      exampleNote: 'You pasted an error message, so this is a complete example fix rather than a direct line patch:'
     }
   };
 
@@ -156,6 +164,24 @@
     const preSpan = document.createElement('span');
     preSpan.textContent = String(codeText || '');
     container.appendChild(preSpan);
+  }
+
+  function isExampleFixInsteadOfPatch(originalCode, fixedCode) {
+    const orig = String(originalCode || '').trim();
+    const fixed = String(fixedCode || '').trim();
+    if (!orig || !fixed) return false;
+
+    const looksLikeError = /(^\s*(Traceback\s*\(most recent call last\):|(NameError|SyntaxError|IndentationError|TypeError|ValueError|ZeroDivisionError|IndexError|KeyError|AttributeError|ModuleNotFoundError|ImportError|RuntimeError|ReferenceError|RangeError|Error|Exception)\s*:)|^\s*File\s+"[^"]+",\s+line\s+\d+)/im.test(orig);
+    if (looksLikeError) return true;
+
+    const origLines = orig.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const fixedLines = fixed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (origLines.length <= 2 && fixedLines.length >= 4) {
+      const fixedSet = new Set(fixedLines);
+      const overlap = origLines.some((l) => fixedSet.has(l));
+      if (!overlap) return true;
+    }
+    return false;
   }
 
   let currentEntry = null;
@@ -447,10 +473,15 @@
     const origCodeEl = document.getElementById('result-orig-code');
     const origLabelEl = document.getElementById('result-orig-label');
     const copyOrigBtn = document.getElementById('result-copy-orig-btn');
+    const exampleBannerEl = document.getElementById('example-fix-banner');
+    const exampleBadgeEl = document.getElementById('example-fix-badge');
+    const exampleNoteEl = document.getElementById('example-fix-note');
     const avoidTitleEl = document.getElementById('result-avoid-title');
     const avoidBodyEl = document.getElementById('result-avoid-body');
     const emptyNoticeEl = document.getElementById('result-empty-notice');
     const contentWrapEl = document.getElementById('result-cards-wrap');
+
+    const isExampleFix = isExampleFixInsteadOfPatch(requestPayload.code, data.fixed_code);
 
     if (emptyNoticeEl) emptyNoticeEl.hidden = true;
     if (contentWrapEl) contentWrapEl.hidden = false;
@@ -483,6 +514,12 @@
       diffSummaryEl.hidden = !data.diff_summary;
     }
 
+    if (exampleBannerEl) {
+      exampleBannerEl.hidden = !isExampleFix;
+      if (exampleBadgeEl) exampleBadgeEl.textContent = copyLabels.exampleFix;
+      if (exampleNoteEl) exampleNoteEl.textContent = copyLabels.exampleNote;
+    }
+
     if (fixCodeEl) {
       if (isDiffMode) {
         renderDiffCodeBlock(fixCodeEl, requestPayload.code, data.fixed_code);
@@ -497,12 +534,16 @@
     }
 
     if (diffToggleBtn) {
-      diffToggleBtn.textContent = copyLabels.diffView;
+      diffToggleBtn.textContent = isExampleFix
+        ? (isDiffMode ? copyLabels.diffView : copyLabels.exampleFix)
+        : copyLabels.diffView;
       diffToggleBtn.setAttribute('aria-pressed', String(isDiffMode));
       diffToggleBtn.classList.toggle('btn--diff-active', isDiffMode);
     }
 
-    if (origLabelEl) origLabelEl.textContent = copyLabels.originalLabel;
+    if (origLabelEl) {
+      origLabelEl.textContent = isExampleFix ? copyLabels.originalErrorLabel : copyLabels.originalLabel;
+    }
     if (origCodeEl) {
       renderPlainCodeBlock(origCodeEl, requestPayload.code);
     }
@@ -714,15 +755,17 @@
   }
 
   async function show(data, requestPayload) {
-    isDiffMode = true;
+    const req = requestPayload || {};
+    const res = data || {};
+    isDiffMode = !isExampleFixInsteadOfPatch(req.code, res.fixed_code);
     const now = Date.now();
     const recordId = `hist_${now}_${Math.random().toString(36).slice(2, 6)}`;
     currentEntry = {
       id: recordId,
       savedId: recordId,
       timestamp: now,
-      data: data || {},
-      requestPayload: requestPayload || {},
+      data: res,
+      requestPayload: req,
       isSaved: false
     };
 
@@ -748,7 +791,9 @@
 
   async function reopen(storedEntry) {
     if (!storedEntry) return;
-    isDiffMode = true;
+    const res = storedEntry.result || storedEntry.data || {};
+    const req = storedEntry.requestPayload || {};
+    isDiffMode = !isExampleFixInsteadOfPatch(req.code, res.fixed_code);
     const savedId = storedEntry.savedId || storedEntry.id;
     let isSaved = false;
     if (global.BugBuddy.db && savedId) {
@@ -781,6 +826,7 @@
     buildShareUrl,
     decodeShareHash,
     loadFromShareHash,
+    isExampleFixInsteadOfPatch,
     getCurrent: () => currentEntry
   };
 })(window);

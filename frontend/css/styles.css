@@ -414,7 +414,7 @@ p {
 .method-btn--active {
   border-color: var(--accent-green);
   background-color: var(--accent-green-soft);
-  color: var(--accent-green);
+  color: var(--accent-green-text);
 }
 
 .method-btn--listening,
@@ -491,7 +491,7 @@ p {
   background-color: var(--color-info-soft);
 }
 
-/* Feedback Banner (validation / status) */
+/* Feedback Banner (validation / status + optional Retry button) */
 .feedback-banner {
   margin-top: var(--space-3);
   padding: 10px 12px;
@@ -499,24 +499,86 @@ p {
   font-size: 0.85rem;
   font-weight: 500;
   border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.feedback-banner__text {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.feedback-retry-btn {
+  flex-shrink: 0;
+  border-color: currentColor;
+  color: inherit;
 }
 
 .feedback-banner--error {
   background-color: var(--color-error-soft);
-  border-color: rgba(255, 138, 138, 0.35);
-  color: var(--color-error);
+  border-color: rgba(255, 138, 138, 0.45);
+  color: var(--color-error-text);
 }
 
 .feedback-banner--info {
   background-color: var(--color-info-soft);
-  border-color: rgba(125, 184, 255, 0.35);
-  color: var(--color-info);
+  border-color: rgba(125, 184, 255, 0.45);
+  color: var(--color-info-text);
 }
 
 .feedback-banner--success {
   background-color: var(--accent-green-soft);
-  border-color: rgba(182, 240, 74, 0.35);
-  color: var(--accent-green);
+  border-color: rgba(182, 240, 74, 0.45);
+  color: var(--accent-green-text);
+}
+
+[data-theme="light"] .feedback-banner--success,
+[data-theme="light"] .status-pill--success,
+[data-theme="light"] .badge-pill--unlocked {
+  border-color: rgba(61, 102, 0, 0.35);
+}
+
+.action-guide {
+  margin: 8px 2px 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.home-extra-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.practice-trigger-btn {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 8px 10px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-code);
+  color: var(--text-heading);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.practice-trigger-btn:hover {
+  border-color: var(--accent-green);
+  background-color: var(--accent-green-soft);
 }
 
 /* Side-by-side Action Buttons: Run (1fr) + Explain Error (2fr = 2x wider) */
@@ -584,7 +646,7 @@ p {
 
 .status-pill--info {
   background-color: var(--color-info-soft);
-  color: var(--color-info);
+  color: var(--color-info-text);
 }
 
 .empty-state-title {
@@ -880,11 +942,11 @@ p {
 }
 
 .card-title--green {
-  color: var(--accent-green);
+  color: var(--accent-green-text);
 }
 
 .card-title--blue {
-  color: var(--color-info);
+  color: var(--color-info-text);
 }
 
 .result-body {
@@ -946,12 +1008,12 @@ p {
 .btn--diff-active {
   border-color: var(--accent-green);
   background-color: var(--accent-green-soft);
-  color: var(--accent-green);
+  color: var(--accent-green-text);
 }
 
 .copy-btn--copied {
   border-color: var(--accent-green);
-  color: var(--accent-green);
+  color: var(--accent-green-text);
 }
 
 .result-code {
@@ -961,13 +1023,80 @@ p {
   font-size: 0.82rem;
   line-height: 1.55;
   color: var(--text-primary);
+  max-width: 100%;
   overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
   white-space: pre;
 }
 
 .result-code--muted {
   color: var(--text-muted);
-  max-height: 180px;
+  max-height: 220px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.code-block {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-code);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.error-traceback-block {
+  color: var(--color-error-text);
+  background-color: var(--color-error-soft);
+  border-color: rgba(255, 138, 138, 0.4);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.small-hint {
+  font-size: 0.82rem;
+  margin-bottom: var(--space-2);
+}
+
+.run-inline-explain {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-app);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.run-inline-explain__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--accent-green-text);
+}
+
+.example-fix-banner {
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+  justify-content: flex-start;
+}
+
+.example-fix-note {
+  font-size: 0.82rem;
+  line-height: 1.4;
 }
 
 .diff-line {
@@ -986,16 +1115,19 @@ p {
 }
 
 .diff-text {
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
 }
 
 .diff-line--remove {
-  color: var(--color-error);
+  color: var(--color-error-text);
   background-color: var(--color-error-soft);
 }
 
 .diff-line--add {
-  color: var(--accent-green);
+  color: var(--accent-green-text);
   background-color: var(--accent-green-soft);
 }
 
@@ -1069,7 +1201,7 @@ p {
 .run-tab--active {
   border-color: var(--accent-green);
   background-color: var(--accent-green-soft);
-  color: var(--accent-green);
+  color: var(--accent-green-text);
 }
 
 .console-body {
@@ -1140,7 +1272,8 @@ p {
    -------------------------------------------------------------------------- */
 .status-pill--success {
   background-color: var(--accent-green-soft);
-  color: var(--accent-green);
+  color: var(--accent-green-text);
+  border: 1px solid rgba(182, 240, 74, 0.25);
 }
 
 .library-header {
@@ -1396,14 +1529,33 @@ p {
    Result Export Bar, Large Code Fixer Diff Modal & Print/PDF Styles
    -------------------------------------------------------------------------- */
 .result-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
-.result-topbar__right {
-  display: flex;
+.result-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+.result-action-btn {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 8px 10px;
+  font-size: 0.84rem;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (min-width: 520px) {
+  .result-actions-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .print-only-header {
@@ -1683,14 +1835,14 @@ p {
 .challenge-opt--correct {
   border-color: var(--accent-green);
   background-color: var(--accent-green-soft);
-  color: var(--accent-green);
+  color: var(--accent-green-text);
   font-weight: 700;
 }
 
 .challenge-opt--wrong {
   border-color: var(--color-error);
   background-color: var(--color-error-soft);
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .challenge-footer {
@@ -1723,12 +1875,29 @@ p {
 .badge-pill--unlocked {
   border-color: var(--accent-green);
   background-color: var(--accent-green-soft);
-  color: var(--accent-green);
+  color: var(--accent-green-text);
 }
 
 .badge-pill--locked {
   color: var(--text-muted);
-  opacity: 0.6;
+  background-color: var(--bg-code);
+}
+
+.challenge-dialog {
+  max-width: 440px;
+}
+
+.challenge-header-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.challenge-modal__body {
+  padding: var(--space-4);
+  overflow-y: auto;
 }
 
 /* --------------------------------------------------------------------------
@@ -1737,14 +1906,13 @@ p {
 .duck-trigger-btn {
   width: 100%;
   min-height: var(--touch-min);
-  margin-top: var(--space-3);
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: var(--radius-btn);
   border: 1px dashed var(--border-default);
   background-color: var(--bg-code);
-  color: var(--color-info);
+  color: var(--color-info-text);
   font-family: var(--font-heading);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -1755,7 +1923,9 @@ p {
   background-color: var(--color-info-soft);
 }
 
-.app-shell.is-keyboard-open .duck-trigger-btn {
+.app-shell.is-keyboard-open .duck-trigger-btn,
+.app-shell.is-keyboard-open .home-extra-actions,
+.app-shell.is-keyboard-open .action-guide {
   display: none;
 }
 
