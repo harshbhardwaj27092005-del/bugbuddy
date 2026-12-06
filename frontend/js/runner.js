@@ -162,8 +162,18 @@
     const runAgainBtn = document.getElementById('run-again-btn');
     const tabConsoleBtn = document.getElementById('run-tab-console');
     const tabPreviewBtn = document.getElementById('run-tab-preview');
+    const runTabsEl = document.getElementById('run-tabs');
     const consolePanel = document.getElementById('run-console-panel');
     const previewPanel = document.getElementById('run-preview-panel');
+    const unsupportedCardEl = document.getElementById('run-unsupported-card');
+    const unsupportedTitleEl = document.getElementById('run-unsupported-title');
+    const unsupportedTextEl = document.getElementById('run-unsupported-text');
+    const unsupportedFeedbackEl = document.getElementById('run-unsupported-feedback');
+    const unsupportedFeedbackTextEl = document.getElementById('run-unsupported-feedback-text');
+    const unsupportedRetryBtn = document.getElementById('run-unsupported-retry-btn');
+    const unsupportedExplainBtn = document.getElementById('run-unsupported-explain-btn');
+    const unsupportedSpinner = document.getElementById('run-unsupported-spinner');
+    const unsupportedBtnText = document.getElementById('run-unsupported-btn-text');
     const previewNote = document.getElementById('run-preview-note');
     const previewSlot = document.getElementById('run-preview-slot');
     const hiddenRunnerSlot = document.getElementById('run-hidden-slot');
@@ -284,18 +294,51 @@
       }
     }
 
-    function setRunExplainFeedback(message, kind, canRetry) {
-      if (!explainFeedbackEl) return;
-      if (!message) {
-        explainFeedbackEl.hidden = true;
-        if (explainFeedbackTextEl) explainFeedbackTextEl.textContent = '';
-        if (explainRetryBtn) explainRetryBtn.hidden = true;
-        return;
+    function setUnsupportedMode(showUnsupported, langLabel, tone) {
+      if (unsupportedCardEl) unsupportedCardEl.hidden = !showUnsupported;
+      if (runAgainBtn) runAgainBtn.hidden = showUnsupported;
+      if (runTabsEl) runTabsEl.hidden = showUnsupported;
+
+      if (showUnsupported) {
+        if (consolePanel) consolePanel.hidden = true;
+        if (previewPanel) previewPanel.hidden = true;
+        if (errorCardEl) errorCardEl.hidden = true;
+        if (unsupportedTitleEl) {
+          unsupportedTitleEl.textContent =
+            tone === 'english'
+              ? `${langLabel} cannot run in browser`
+              : `${langLabel} browser mein run nahi hota`;
+        }
+        if (unsupportedTextEl) {
+          unsupportedTextEl.textContent =
+            tone === 'english'
+              ? `Live execution is only available for JavaScript, HTML/CSS, and Python right now. BugBuddy AI can still explain and fix your ${langLabel} code or error.`
+              : `Abhi live code execution sirf JavaScript, HTML/CSS, aur Python ke liye available hai. ${langLabel} ko samajhne ya fix dekhne ke liye neeche Explain button dabao.`;
+        }
+      } else {
+        if (unsupportedFeedbackEl) unsupportedFeedbackEl.hidden = true;
+        if (unsupportedRetryBtn) unsupportedRetryBtn.hidden = true;
       }
-      if (explainFeedbackTextEl) explainFeedbackTextEl.textContent = message;
-      if (explainRetryBtn) explainRetryBtn.hidden = !canRetry;
-      explainFeedbackEl.className = `feedback-banner feedback-banner--${kind || 'info'}`;
-      explainFeedbackEl.hidden = false;
+    }
+
+    function setRunExplainFeedback(message, kind, canRetry) {
+      const targets = [
+        { box: explainFeedbackEl, text: explainFeedbackTextEl, retry: explainRetryBtn },
+        { box: unsupportedFeedbackEl, text: unsupportedFeedbackTextEl, retry: unsupportedRetryBtn }
+      ];
+      targets.forEach((t) => {
+        if (!t.box) return;
+        if (!message) {
+          t.box.hidden = true;
+          if (t.text) t.textContent = '';
+          if (t.retry) t.retry.hidden = true;
+          return;
+        }
+        if (t.text) t.textContent = message;
+        if (t.retry) t.retry.hidden = !canRetry;
+        t.box.className = `feedback-banner feedback-banner--${kind || 'info'}`;
+        t.box.hidden = false;
+      });
     }
 
     function clearInlineExplain() {
@@ -466,9 +509,17 @@
       }
 
       renderReadOnlyCode(job.code);
+      const tone = job.lang_mode === 'english' ? 'english' : 'hinglish';
+
+      if (effectiveLang === 'cpp' || effectiveLang === 'java' || effectiveLang === 'sql') {
+        const langLabel = UNSUPPORTED_RUN_LANGS[effectiveLang] || effectiveLang;
+        setUnsupportedMode(true, langLabel, tone);
+        return;
+      }
+
+      setUnsupportedMode(false, '', tone);
 
       if (isLikelyErrorOrTraceback(job.code)) {
-        const tone = job.lang_mode === 'english' ? 'english' : 'hinglish';
         selectTab('console');
         if (previewNote) {
           previewNote.hidden = false;
@@ -500,16 +551,7 @@
       } else if (effectiveLang === 'python') {
         runPython(job.code, runId);
       } else {
-        selectTab('console');
-        if (previewNote) {
-          previewNote.hidden = false;
-          previewNote.textContent = 'Preview is available for HTML/CSS runs.';
-        }
-        if (previewSlot) previewSlot.textContent = '';
-        appendConsole(
-          'info',
-          `Run not available yet for this language (${UNSUPPORTED_RUN_LANGS[effectiveLang] || effectiveLang}). Tap Explain Error on Home to analyze it.`
-        );
+        setUnsupportedMode(true, UNSUPPORTED_RUN_LANGS[effectiveLang] || effectiveLang, tone);
       }
     }
 
@@ -585,8 +627,8 @@
       }
       if (stage === 'slow') {
         return isEn
-          ? 'Still working on explanation (25s timeout)...'
-          : 'Explanation aa raha hai (25s timeout)...';
+          ? 'Still working on explanation (35s timeout)...'
+          : 'Explanation aa raha hai (35s timeout)...';
       }
       return isEn ? 'Generating explanation...' : 'Explanation taiyar ho raha hai...';
     }
@@ -602,13 +644,20 @@
       if (explainErrText) {
         explainErrText.textContent = tone === 'english' ? 'Explaining...' : 'Samjha rahe hain...';
       }
+      if (unsupportedExplainBtn) unsupportedExplainBtn.disabled = true;
+      if (unsupportedSpinner) unsupportedSpinner.hidden = false;
+      if (unsupportedBtnText) {
+        unsupportedBtnText.textContent = tone === 'english' ? 'Explaining...' : 'Samjha rahe hain...';
+      }
 
       const maxLen = (global.BugBuddy.constants && global.BugBuddy.constants.MAX_INPUT_LENGTH) || 10000;
       const errBlock = capturedErrors.join('\n');
       const alreadySame = errBlock.trim() === String(currentJob.code || '').trim();
-      const combinedCode = alreadySame
+      const combinedCode = !errBlock
         ? String(currentJob.code || '').slice(0, maxLen)
-        : `${String(currentJob.code || '').slice(0, Math.max(0, maxLen - errBlock.length - 26))}\n\n--- Captured Error ---\n${errBlock}`.slice(0, maxLen);
+        : alreadySame
+          ? String(currentJob.code || '').slice(0, maxLen)
+          : `${String(currentJob.code || '').slice(0, Math.max(0, maxLen - errBlock.length - 26))}\n\n--- Captured Error ---\n${errBlock}`.slice(0, maxLen);
 
       const combinedPayload = {
         code: combinedCode,
@@ -619,7 +668,7 @@
 
       try {
         const resultData = await global.BugBuddy.api.explainError(combinedPayload, {
-          timeoutMs: 25000,
+          timeoutMs: 35000,
           onStageChange: (stage) => {
             if (isExplainingFromRun) {
               setRunExplainFeedback(explainStageMsg(stage, tone), 'info', false);
@@ -654,11 +703,22 @@
         if (explainErrBtn) explainErrBtn.disabled = false;
         if (explainErrSpinner) explainErrSpinner.hidden = true;
         if (explainErrText) explainErrText.textContent = 'Explain this error';
+        if (unsupportedExplainBtn) unsupportedExplainBtn.disabled = false;
+        if (unsupportedSpinner) unsupportedSpinner.hidden = true;
+        if (unsupportedBtnText) unsupportedBtnText.textContent = 'Explain Code / Error';
       }
     }
 
     if (explainErrBtn) {
       explainErrBtn.addEventListener('click', () => runExplainFromCard({ inline: false }));
+    }
+
+    if (unsupportedExplainBtn) {
+      unsupportedExplainBtn.addEventListener('click', () => runExplainFromCard({ inline: false }));
+    }
+
+    if (unsupportedRetryBtn) {
+      unsupportedRetryBtn.addEventListener('click', () => runExplainFromCard({ inline: false }));
     }
 
     if (explainRetryBtn) {

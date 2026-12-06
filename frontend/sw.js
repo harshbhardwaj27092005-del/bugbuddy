@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'bugbuddy-v3';
+const CACHE_VERSION = 'bugbuddy-v4';
 
 const PRECACHE_URLS = [
   './',
@@ -88,6 +88,38 @@ async function handleApiNetworkFirst(request) {
   }
 }
 
+function isAppCodeOrDocument(url, isNavigate) {
+  if (isNavigate) return true;
+  if (url.origin !== self.location.origin) return false;
+  const path = url.pathname || '';
+  return (
+    path === '/' ||
+    path.endsWith('/') ||
+    /\.(?:html|css|js|json|webmanifest)$/i.test(path)
+  );
+}
+
+async function handleAppNetworkFirst(request, isNavigate) {
+  try {
+    const networkResp = await fetch(request, { cache: 'no-store' });
+    if (networkResp && networkResp.status === 200) {
+      const cache = await caches.open(CACHE_VERSION);
+      cache.put(request, networkResp.clone());
+    }
+    return networkResp;
+  } catch (_err) {
+    const cached = await caches.match(request, { ignoreSearch: isNavigate });
+    if (cached) return cached;
+    if (isNavigate) {
+      const shell = await caches.match('./index.html');
+      if (shell) return shell;
+      const offlinePage = await caches.match('./offline.html');
+      if (offlinePage) return offlinePage;
+    }
+    return new Response('Offline', { status: 503, statusText: 'Offline' });
+  }
+}
+
 async function handleCacheFirst(request, isNavigate) {
   const cached = await caches.match(request, { ignoreSearch: isNavigate });
   if (cached) return cached;
@@ -132,6 +164,11 @@ self.addEventListener('fetch', (event) => {
     url.hostname === 'fonts.gstatic.com';
 
   if (url.origin === self.location.origin || isFont) {
-    event.respondWith(handleCacheFirst(request, request.mode === 'navigate'));
+    const isNavigate = request.mode === 'navigate';
+    if (!isFont && isAppCodeOrDocument(url, isNavigate)) {
+      event.respondWith(handleAppNetworkFirst(request, isNavigate));
+    } else {
+      event.respondWith(handleCacheFirst(request, isNavigate));
+    }
   }
 });

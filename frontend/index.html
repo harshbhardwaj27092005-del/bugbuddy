@@ -171,11 +171,12 @@
                 <option value="auto">Auto-detect</option>
                 <option value="python">Python</option>
                 <option value="javascript">JavaScript</option>
-                <option value="cpp">C/C++</option>
+                <option value="cpp">C/C++ (Explain only)</option>
                 <option value="htmlcss">HTML/CSS</option>
-                <option value="java">Java</option>
-                <option value="sql">SQL</option>
+                <option value="java">Java (Explain only)</option>
+                <option value="sql">SQL (Explain only)</option>
               </select>
+              <p id="lang-run-support-note" class="lang-support-note text-muted" hidden></p>
             </div>
 
             <!-- Input Method Row -->
@@ -264,7 +265,16 @@
             </p>
             <div class="home-extra-actions">
               <button type="button" id="home-duck-btn" class="duck-trigger-btn">
-                Ask Rubber Duck
+                <span class="duck-trigger-btn__icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </span>
+                <span class="duck-trigger-btn__body">
+                  <span class="duck-trigger-btn__title">Rubber Duck Chat</span>
+                  <span class="duck-trigger-btn__sub" id="home-duck-sub">Atak gaye? Step-by-step baat karke bug pakdo</span>
+                </span>
+                <span class="duck-trigger-btn__pill">Chat</span>
               </button>
               <button type="button" id="practice-bug-btn" class="practice-trigger-btn">
                 <span>Practice a Bug</span>
@@ -402,8 +412,24 @@
             <div id="run-code-preview" class="run-code-preview" aria-label="Read-only code preview"></div>
           </div>
 
+          <!-- Unsupported Language Notice Card (C/C++, Java, SQL) -->
+          <article id="run-unsupported-card" class="card run-unsupported-card" aria-labelledby="run-unsupported-title" hidden>
+            <h2 id="run-unsupported-title" class="card-title">Browser run available nahi hai</h2>
+            <p id="run-unsupported-text" class="result-body no-margin"></p>
+            <div id="run-unsupported-feedback" class="feedback-banner feedback-banner--info" role="status" aria-live="polite" hidden>
+              <span id="run-unsupported-feedback-text" class="feedback-banner__text"></span>
+              <button type="button" id="run-unsupported-retry-btn" class="mini-btn feedback-retry-btn" hidden>Retry</button>
+            </div>
+            <div class="run-error-actions">
+              <button type="button" id="run-unsupported-explain-btn" class="btn btn--primary run-explain-btn">
+                <span id="run-unsupported-spinner" class="spinner" aria-hidden="true" hidden></span>
+                <span id="run-unsupported-btn-text">Explain Code / Error</span>
+              </button>
+            </div>
+          </article>
+
           <!-- Console / Preview Tabs -->
-          <div class="run-tabs" role="tablist" aria-label="Output views">
+          <div class="run-tabs" id="run-tabs" role="tablist" aria-label="Output views">
             <button
               type="button"
               id="run-tab-console"

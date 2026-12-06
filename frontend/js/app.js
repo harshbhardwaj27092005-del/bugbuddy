@@ -69,9 +69,23 @@
       global.location.protocol !== 'file:'
     ) {
       global.addEventListener('load', () => {
-        global.navigator.serviceWorker.register('./sw.js').catch(() => {
-          // Ignore registration issues on unsupported local previews.
+        const hadController = Boolean(global.navigator.serviceWorker.controller);
+        let refreshing = false;
+        global.navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || refreshing) return;
+          refreshing = true;
+          global.location.reload();
         });
+        global.navigator.serviceWorker
+          .register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            if (reg && typeof reg.update === 'function') {
+              reg.update().catch(() => {});
+            }
+          })
+          .catch(() => {
+            // Ignore registration issues on unsupported local previews.
+          });
       });
     }
 

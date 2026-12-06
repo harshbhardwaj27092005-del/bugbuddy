@@ -43,6 +43,8 @@
     const feedbackTextEl = document.getElementById('home-feedback-text');
     const retryBtn = document.getElementById('home-retry-btn');
     const actionGuideEl = document.getElementById('action-guide');
+    const langSupportNoteEl = document.getElementById('lang-run-support-note');
+    const duckSubEl = document.getElementById('home-duck-sub');
     const runBtn = document.getElementById('run-btn');
     const explainBtn = document.getElementById('explain-btn');
     const kbRunBtn = document.getElementById('kb-run-btn');
@@ -63,12 +65,55 @@
     let isExplaining = false;
     let retryCallback = null;
 
+    const UNSUPPORTED_RUN_LANG_LABELS = {
+      cpp: 'C/C++',
+      java: 'Java',
+      sql: 'SQL'
+    };
+
     function syncActionGuide() {
-      if (!actionGuideEl) return;
       const isEn = state.get('tone') === 'english';
-      actionGuideEl.textContent = isEn
-        ? 'Run Code: execute JS, HTML/CSS, or Python  •  Explain Error: explain & fix errors or tracebacks'
-        : 'Run Code: apna code chalao (JS/HTML/Python)  •  Explain Error: error, traceback ya buggy code samjho';
+      const selectedLang = langSelect ? langSelect.value : 'auto';
+      const unsupportedLabel = UNSUPPORTED_RUN_LANG_LABELS[selectedLang] || '';
+
+      if (duckSubEl) {
+        duckSubEl.textContent = isEn
+          ? 'Stuck on a bug? Talk it out step-by-step'
+          : 'Atak gaye? Step-by-step baat karke bug pakdo';
+      }
+
+      if (langSupportNoteEl) {
+        if (unsupportedLabel) {
+          langSupportNoteEl.hidden = false;
+          langSupportNoteEl.textContent = isEn
+            ? `${unsupportedLabel} cannot execute inside the browser yet (only JavaScript, HTML/CSS, and Python run live). Tap Explain Error to debug ${unsupportedLabel}.`
+            : `${unsupportedLabel} abhi browser mein run nahi hota (sirf JavaScript, HTML/CSS, aur Python chalte hain). ${unsupportedLabel} samajhne ke liye Explain Error dabao.`;
+        } else {
+          langSupportNoteEl.hidden = true;
+          langSupportNoteEl.textContent = '';
+        }
+      }
+
+      if (runBtn) {
+        runBtn.textContent = unsupportedLabel ? 'Run (N/A)' : 'Run Code';
+        runBtn.classList.toggle('btn--run-na', Boolean(unsupportedLabel));
+        runBtn.title = unsupportedLabel
+          ? `Run not available for ${unsupportedLabel}; use Explain Error`
+          : 'Run runnable JS, HTML/CSS, or Python code';
+      }
+
+      if (kbRunBtn) {
+        kbRunBtn.textContent = unsupportedLabel ? 'N/A' : 'Run';
+      }
+
+      if (!actionGuideEl) return;
+      actionGuideEl.textContent = unsupportedLabel
+        ? isEn
+          ? `Live Run is only for JS, HTML/CSS & Python — use Explain Error for ${unsupportedLabel}.`
+          : `Live Run sirf JS, HTML/CSS aur Python ke liye hai — ${unsupportedLabel} ke liye Explain Error use karo.`
+        : isEn
+          ? 'Run Code: execute JS, HTML/CSS, or Python  •  Explain Error: explain & fix errors or tracebacks'
+          : 'Run Code: apna code chalao (JS/HTML/Python)  •  Explain Error: error, traceback ya buggy code samjho';
     }
 
     function setBannerContent(message, kind, onRetry) {
@@ -226,6 +271,7 @@
     // Language select
     langSelect.addEventListener('change', () => {
       state.set('language', langSelect.value);
+      syncActionGuide();
     });
 
     // Input method buttons (Type, Paste, Photo, Voice)
@@ -314,8 +360,8 @@
       }
       if (stage === 'slow') {
         return isEn
-          ? 'Still generating explanation (timeout at 25s)...'
-          : 'Jawab taiyar ho raha hai (25s timeout)...';
+          ? 'Still generating explanation (timeout at 35s)...'
+          : 'Jawab taiyar ho raha hai (35s timeout)...';
       }
       return isEn
         ? 'Analyzing your code and generating explanation...'
@@ -338,7 +384,7 @@
       setLoading(true);
       try {
         const resultData = await global.BugBuddy.api.explainError(requestPayload, {
-          timeoutMs: 25000,
+          timeoutMs: 35000,
           onStageChange: (stage) => {
             if (isExplaining) {
               showRawFeedback(stageMessage(stage, tone), 'info');

@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  const DEFAULT_TIMEOUT_MS = 25000;
+  const DEFAULT_TIMEOUT_MS = 35000;
 
   function resolveApiBase() {
     if (typeof global.BUGBUDDY_API_BASE === 'string' && global.BUGBUDDY_API_BASE.trim()) {
