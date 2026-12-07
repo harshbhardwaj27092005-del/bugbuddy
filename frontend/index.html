@@ -37,6 +37,7 @@
   <script defer src="./js/router.js"></script>
   <script defer src="./js/api.js"></script>
   <script defer src="./js/result.js"></script>
+  <script defer src="./js/htmlcss-linter.js"></script>
   <script defer src="./js/runner.js"></script>
   <script defer src="./js/library.js"></script>
   <script defer src="./js/records.js"></script>
@@ -470,9 +471,34 @@
             <div id="run-preview-slot"></div>
           </div>
 
+          <!-- HTML/CSS Static Warnings & Layout Issues (shown even when preview succeeds) -->
+          <article id="run-warnings-card" class="card run-warnings-card" aria-labelledby="run-warnings-title" hidden>
+            <div class="run-warnings-head">
+              <div>
+                <h2 id="run-warnings-title" class="card-title no-margin">Warnings / Layout issues</h2>
+                <p id="run-warnings-sub" class="text-muted small-hint no-margin">Preview chal raha hai, par static check mein ye issues mile:</p>
+              </div>
+              <span id="run-warnings-summary" class="status-pill run-warnings-summary">0 Warnings</span>
+            </div>
+            <div id="run-warnings-list" class="run-warnings-list"></div>
+            <div id="run-warnings-feedback" class="feedback-banner feedback-banner--info" role="status" aria-live="polite" hidden>
+              <span id="run-warnings-feedback-text" class="feedback-banner__text"></span>
+              <button type="button" id="run-warnings-retry-btn" class="mini-btn feedback-retry-btn" hidden>Retry</button>
+            </div>
+            <div class="run-error-actions">
+              <button type="button" id="run-warnings-explain-btn" class="btn btn--secondary run-explain-btn">
+                <span id="run-warnings-spinner" class="spinner" aria-hidden="true" hidden></span>
+                <span id="run-warnings-btn-text">Explain &amp; Fix with AI</span>
+              </button>
+            </div>
+          </article>
+
           <!-- Error Caught Card -> Readable Error, Inline Explanation & Retry -->
           <article id="run-error-card" class="card run-error-card" aria-labelledby="run-error-title" hidden>
-            <h2 id="run-error-title" class="card-title run-error-title">Error mila!</h2>
+            <div class="run-error-head">
+              <h2 id="run-error-title" class="card-title no-margin run-error-title">Error mila!</h2>
+              <span id="run-error-badge" class="lint-badge lint-badge--fatal">Fatal Error</span>
+            </div>
             <p id="run-error-hint" class="text-muted small-hint" hidden></p>
             <pre id="run-error-text" class="code-block error-traceback-block" tabindex="0"></pre>
             <div id="run-explain-feedback" class="feedback-banner feedback-banner--info" role="status" aria-live="polite" hidden>

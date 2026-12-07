@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'bugbuddy-v4';
+const CACHE_VERSION = 'bugbuddy-v5';
 
 const PRECACHE_URLS = [
   './',
@@ -20,6 +20,7 @@ const PRECACHE_URLS = [
   './js/router.js',
   './js/api.js',
   './js/result.js',
+  './js/htmlcss-linter.js',
   './js/runner.js',
   './js/pyodide-worker.js',
   './js/library.js',

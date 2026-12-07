@@ -1274,8 +1274,146 @@ p {
   border-color: rgba(255, 138, 138, 0.45);
 }
 
+.run-error-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .run-error-title {
-  color: var(--color-error);
+  color: var(--color-error-text);
+}
+
+.run-warnings-card {
+  border-color: rgba(245, 158, 11, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.run-warnings-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.run-warnings-summary {
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+[data-theme="light"] .run-warnings-summary {
+  background-color: #FEF3C7;
+  color: #92400E;
+  border-color: rgba(180, 83, 9, 0.35);
+}
+
+.run-warnings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lint-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-code);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.lint-item--warning {
+  border-left: 3px solid #F59E0B;
+}
+
+.lint-item--suggestion {
+  border-left: 3px solid var(--color-info);
+}
+
+.lint-item__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lint-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lint-badge--fatal {
+  background-color: var(--color-error-soft);
+  color: var(--color-error-text);
+  border: 1px solid rgba(255, 138, 138, 0.45);
+}
+
+.lint-badge--warning {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.lint-badge--suggestion {
+  background-color: var(--color-info-soft);
+  color: var(--color-info-text);
+  border: 1px solid rgba(125, 184, 255, 0.45);
+}
+
+[data-theme="light"] .lint-badge--warning {
+  background-color: #FEF3C7;
+  color: #92400E;
+  border-color: rgba(180, 83, 9, 0.35);
+}
+
+.lint-line-pill {
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.lint-cat-pill {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.lint-item__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  overflow-wrap: anywhere;
+}
+
+.lint-item__msg {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.lint-item__fix {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--accent-green-text);
+  overflow-wrap: anywhere;
 }
 
 .run-error-actions {

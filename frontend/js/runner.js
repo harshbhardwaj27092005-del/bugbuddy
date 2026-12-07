@@ -186,6 +186,16 @@
     const errorTitleEl = document.getElementById('run-error-title');
     const errorHintEl = document.getElementById('run-error-hint');
     const errorTextEl = document.getElementById('run-error-text');
+    const warningsCardEl = document.getElementById('run-warnings-card');
+    const warningsSubEl = document.getElementById('run-warnings-sub');
+    const warningsSummaryEl = document.getElementById('run-warnings-summary');
+    const warningsListEl = document.getElementById('run-warnings-list');
+    const warningsFeedbackEl = document.getElementById('run-warnings-feedback');
+    const warningsFeedbackTextEl = document.getElementById('run-warnings-feedback-text');
+    const warningsRetryBtn = document.getElementById('run-warnings-retry-btn');
+    const warningsExplainBtn = document.getElementById('run-warnings-explain-btn');
+    const warningsSpinner = document.getElementById('run-warnings-spinner');
+    const warningsBtnText = document.getElementById('run-warnings-btn-text');
     const explainFeedbackEl = document.getElementById('run-explain-feedback');
     const explainFeedbackTextEl = document.getElementById('run-explain-feedback-text');
     const explainRetryBtn = document.getElementById('run-explain-retry-btn');
@@ -208,6 +218,7 @@
     let pyWorker = null;
     let consoleLines = [];
     let capturedErrors = [];
+    let capturedLintFindings = [];
     let isExplainingFromRun = false;
     let lastInlineResult = null;
     let lastInlinePayload = null;
@@ -321,10 +332,89 @@
       }
     }
 
+    function renderWarningsCard(findings, tone) {
+      if (!warningsCardEl || !warningsListEl) return;
+      capturedLintFindings = Array.isArray(findings) ? findings : [];
+      warningsListEl.textContent = '';
+
+      if (capturedLintFindings.length === 0) {
+        warningsCardEl.hidden = true;
+        return;
+      }
+
+      const isEn = tone === 'english';
+      const warnCount = capturedLintFindings.filter((f) => f.severity === 'warning').length;
+      const sugCount = capturedLintFindings.filter((f) => f.severity === 'suggestion').length;
+
+      if (warningsSubEl) {
+        warningsSubEl.textContent = isEn
+          ? 'Preview rendered, but static checks found HTML/CSS issues (not fatal runtime crashes):'
+          : 'Preview chal raha hai, par static check mein ye HTML/CSS issues mile (fatal error nahi):';
+      }
+      if (warningsSummaryEl) {
+        const parts = [];
+        if (warnCount > 0) parts.push(`${warnCount} Warning${warnCount === 1 ? '' : 's'}`);
+        if (sugCount > 0) parts.push(`${sugCount} Suggestion${sugCount === 1 ? '' : 's'}`);
+        warningsSummaryEl.textContent = parts.join(' • ');
+      }
+
+      capturedLintFindings.forEach((item) => {
+        const isSug = item.severity === 'suggestion';
+        const card = document.createElement('div');
+        card.className = `lint-item lint-item--${isSug ? 'suggestion' : 'warning'}`;
+
+        const top = document.createElement('div');
+        top.className = 'lint-item__top';
+
+        const badge = document.createElement('span');
+        badge.className = `lint-badge lint-badge--${isSug ? 'suggestion' : 'warning'}`;
+        badge.textContent = isSug ? 'Style Suggestion' : 'Warning';
+        top.appendChild(badge);
+
+        if (item.line) {
+          const linePill = document.createElement('span');
+          linePill.className = 'lint-line-pill';
+          linePill.textContent = `Line ${item.line}`;
+          top.appendChild(linePill);
+        }
+
+        if (item.category) {
+          const catPill = document.createElement('span');
+          catPill.className = 'lint-cat-pill';
+          catPill.textContent = `• ${item.category}`;
+          top.appendChild(catPill);
+        }
+
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'lint-item__title';
+        titleEl.textContent = item.title || '';
+
+        const msgEl = document.createElement('p');
+        msgEl.className = 'lint-item__msg';
+        msgEl.textContent = item.message || '';
+
+        card.appendChild(top);
+        card.appendChild(titleEl);
+        card.appendChild(msgEl);
+
+        if (item.fix) {
+          const fixEl = document.createElement('p');
+          fixEl.className = 'lint-item__fix';
+          fixEl.textContent = `${isEn ? 'Fix:' : 'Fix kaise karein:'} ${item.fix}`;
+          card.appendChild(fixEl);
+        }
+
+        warningsListEl.appendChild(card);
+      });
+
+      warningsCardEl.hidden = false;
+    }
+
     function setRunExplainFeedback(message, kind, canRetry) {
       const targets = [
         { box: explainFeedbackEl, text: explainFeedbackTextEl, retry: explainRetryBtn },
-        { box: unsupportedFeedbackEl, text: unsupportedFeedbackTextEl, retry: unsupportedRetryBtn }
+        { box: unsupportedFeedbackEl, text: unsupportedFeedbackTextEl, retry: unsupportedRetryBtn },
+        { box: warningsFeedbackEl, text: warningsFeedbackTextEl, retry: warningsRetryBtn }
       ];
       targets.forEach((t) => {
         if (!t.box) return;
@@ -352,9 +442,11 @@
     function clearConsole() {
       consoleLines = [];
       capturedErrors = [];
+      capturedLintFindings = [];
       consoleBodyEl.textContent = '';
       clearInlineExplain();
       updateErrorCard();
+      renderWarningsCard([], 'hinglish');
     }
 
     function runJavaScript(code, runId) {
@@ -400,6 +492,16 @@
       if (previewSlot) {
         previewSlot.textContent = '';
         previewSlot.appendChild(iframe);
+      }
+
+      const tone = currentJob && currentJob.lang_mode === 'english' ? 'english' : 'hinglish';
+      if (global.BugBuddy && global.BugBuddy.htmlCssLinter) {
+        const findings = global.BugBuddy.htmlCssLinter.lint(code, tone);
+        renderWarningsCard(findings, tone);
+        findings.forEach((item) => {
+          const tag = item.severity === 'suggestion' ? '[suggestion]' : '[warning]';
+          appendConsole('info', `${tag} Line ${item.line || 1}: ${item.title} — ${item.fix || item.message}`);
+        });
       }
     }
 
@@ -649,15 +751,24 @@
       if (unsupportedBtnText) {
         unsupportedBtnText.textContent = tone === 'english' ? 'Explaining...' : 'Samjha rahe hain...';
       }
+      if (warningsExplainBtn) warningsExplainBtn.disabled = true;
+      if (warningsSpinner) warningsSpinner.hidden = false;
+      if (warningsBtnText) {
+        warningsBtnText.textContent = tone === 'english' ? 'Explaining...' : 'Samjha rahe hain...';
+      }
 
       const maxLen = (global.BugBuddy.constants && global.BugBuddy.constants.MAX_INPUT_LENGTH) || 10000;
       const errBlock = capturedErrors.join('\n');
-      const alreadySame = errBlock.trim() === String(currentJob.code || '').trim();
-      const combinedCode = !errBlock
+      const warnBlock = capturedLintFindings
+        .map((f) => `[${f.severity.toUpperCase()} Line ${f.line || 1}] ${f.title}: ${f.message}`)
+        .join('\n');
+      const issueSummary = errBlock || warnBlock;
+      const alreadySame = issueSummary.trim() === String(currentJob.code || '').trim();
+      const combinedCode = !issueSummary
         ? String(currentJob.code || '').slice(0, maxLen)
         : alreadySame
           ? String(currentJob.code || '').slice(0, maxLen)
-          : `${String(currentJob.code || '').slice(0, Math.max(0, maxLen - errBlock.length - 26))}\n\n--- Captured Error ---\n${errBlock}`.slice(0, maxLen);
+          : `${String(currentJob.code || '').slice(0, Math.max(0, maxLen - issueSummary.length - 30))}\n\n--- Detected Issues ---\n${issueSummary}`.slice(0, maxLen);
 
       const combinedPayload = {
         code: combinedCode,
@@ -706,6 +817,9 @@
         if (unsupportedExplainBtn) unsupportedExplainBtn.disabled = false;
         if (unsupportedSpinner) unsupportedSpinner.hidden = true;
         if (unsupportedBtnText) unsupportedBtnText.textContent = 'Explain Code / Error';
+        if (warningsExplainBtn) warningsExplainBtn.disabled = false;
+        if (warningsSpinner) warningsSpinner.hidden = true;
+        if (warningsBtnText) warningsBtnText.textContent = 'Explain & Fix with AI';
       }
     }
 
@@ -719,6 +833,14 @@
 
     if (unsupportedRetryBtn) {
       unsupportedRetryBtn.addEventListener('click', () => runExplainFromCard({ inline: false }));
+    }
+
+    if (warningsExplainBtn) {
+      warningsExplainBtn.addEventListener('click', () => runExplainFromCard({ inline: false }));
+    }
+
+    if (warningsRetryBtn) {
+      warningsRetryBtn.addEventListener('click', () => runExplainFromCard({ inline: false }));
     }
 
     if (explainRetryBtn) {
