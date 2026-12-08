@@ -21,9 +21,10 @@
       const raw = global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_STATE };
       const parsed = JSON.parse(raw);
+      const allowedTones = ['hinglish', 'english', 'hindi'];
       return {
         theme: parsed.theme === 'light' ? 'light' : 'dark',
-        tone: parsed.tone === 'english' ? 'english' : 'hinglish',
+        tone: allowedTones.includes(parsed.tone) ? parsed.tone : 'hinglish',
         level: parsed.level === 'pro' ? 'pro' : 'beginner',
         language: typeof parsed.language === 'string' ? parsed.language : 'auto',
         inputMethod: 'type'

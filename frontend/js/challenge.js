@@ -157,6 +157,45 @@
         hinglish: 'Form ke andar button default mein submit hota hai; type="button" lagane se page reload rukta hai.',
         english: 'Buttons inside <form> default to type="submit", reloading the page unless type="button" is set.'
       }
+    },
+    {
+      id: 'ch-live-js-loop',
+      mode: 'live_js',
+      language: 'JavaScript (Live Fix)',
+      code: 'const nums = [10, 20, 30];\nlet sum = 0;\nfor (let i = 0; i <= nums.length; i++) {\n  sum += nums[i];\n}\nconsole.log(sum);',
+      expectedOutput: '60',
+      options: [],
+      correctIndex: 0,
+      explain: {
+        hinglish: 'i <= nums.length ko i < nums.length banate hi NaN hat gaya aur exact sum 60 aaya!',
+        english: 'Fixing i <= nums.length to i < nums.length avoids adding undefined and outputs 60.'
+      }
+    },
+    {
+      id: 'ch-live-js-const',
+      mode: 'live_js',
+      language: 'JavaScript (Live Fix)',
+      code: 'const score = 5;\nscore = score + 10;\nconsole.log(score);',
+      expectedOutput: '15',
+      options: [],
+      correctIndex: 0,
+      explain: {
+        hinglish: 'const ki jagah let use karne par score reassign ho gaya aur 15 print hua!',
+        english: 'Changing const to let allows score reassignment and prints 15.'
+      }
+    },
+    {
+      id: 'ch-live-js-equals',
+      mode: 'live_js',
+      language: 'JavaScript (Live Fix)',
+      code: 'const x = 3;\nif (x = 5) {\n  console.log("five");\n} else {\n  console.log("other");\n}',
+      expectedOutput: 'other',
+      options: [],
+      correctIndex: 0,
+      explain: {
+        hinglish: 'if (x === 5) use karne se assignment bug fix ho gaya aur x=3 ke liye "other" print hua!',
+        english: 'Replacing = with === checks equality cleanly and logs "other" for x = 3.'
+      }
     }
   ];
 
@@ -259,6 +298,24 @@
     }));
   }
 
+  function runLiveJsChallenge(userCode) {
+    const guard = (global.BugBuddy.runner && typeof global.BugBuddy.runner.guardSyncLoops === 'function')
+      ? global.BugBuddy.runner.guardSyncLoops
+      : (c) => c;
+    const guarded = guard(userCode);
+    const outputs = [];
+    const mockConsole = {
+      log: (...args) => outputs.push(args.map((a) => (typeof a === 'string' ? a : JSON.stringify(a))).join(' '))
+    };
+    try {
+      const fn = new Function('console', 'window', 'document', 'fetch', 'globalThis', `"use strict";\n${guarded}`);
+      fn(mockConsole, undefined, undefined, undefined, undefined);
+      return { ok: true, output: outputs.join('\n').trim() };
+    } catch (err) {
+      return { ok: false, error: (err && err.message) ? err.message : String(err) };
+    }
+  }
+
   function init() {
     const { state } = global.BugBuddy;
 
@@ -271,6 +328,10 @@
     const solvedCountEl = document.getElementById('challenge-solved-count');
     const langTagEl = document.getElementById('challenge-lang-tag');
     const codeEl = document.getElementById('challenge-code');
+    const liveWrapEl = document.getElementById('challenge-live-wrap');
+    const liveEditorEl = document.getElementById('challenge-editor');
+    const liveVerifyBtn = document.getElementById('challenge-verify-btn');
+    const liveOutEl = document.getElementById('challenge-live-out');
     const optionsEl = document.getElementById('challenge-options');
     const feedbackEl = document.getElementById('challenge-feedback');
     const badgesEl = document.getElementById('challenge-badges-list');
@@ -330,8 +391,21 @@
         feedbackEl.textContent = '';
       }
 
+      const isLive = ch.mode === 'live_js';
+      if (liveWrapEl) liveWrapEl.hidden = !isLive;
+      if (liveOutEl) {
+        liveOutEl.hidden = true;
+        liveOutEl.textContent = '';
+      }
+      if (isLive && liveEditorEl) {
+        liveEditorEl.value = ch.code;
+      }
+      codeEl.hidden = isLive;
+
       optionsEl.textContent = '';
-      ch.options.forEach((optText, idx) => {
+      optionsEl.hidden = isLive;
+
+      (isLive ? [] : ch.options).forEach((optText, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'challenge-opt-btn';
@@ -368,6 +442,34 @@
       });
 
       renderStatsAndBadges();
+    }
+
+    if (liveVerifyBtn && liveEditorEl) {
+      liveVerifyBtn.addEventListener('click', () => {
+        const ch = CHALLENGES[currentIdx];
+        if (!ch || ch.mode !== 'live_js') return;
+        const tone = getTone();
+        const res = runLiveJsChallenge(liveEditorEl.value);
+        if (liveOutEl) {
+          liveOutEl.hidden = false;
+          liveOutEl.textContent = res.ok ? `Output: ${res.output || '(empty)'}` : `Error: ${res.error}`;
+        }
+        if (!feedbackEl) return;
+        feedbackEl.hidden = false;
+        if (res.ok && res.output === ch.expectedOutput) {
+          progress = applySolveToProgress(progress, ch, new Date());
+          saveProgress(progress);
+          renderStatsAndBadges();
+          feedbackEl.className = 'feedback-banner feedback-banner--success';
+          const expl = ch.explain[tone] || ch.explain.hinglish;
+          feedbackEl.textContent = `${tone === 'english' ? 'Verified!' : 'Sahi fix!'} ${expl}`;
+        } else {
+          feedbackEl.className = 'feedback-banner feedback-banner--error';
+          feedbackEl.textContent = res.ok
+            ? `Expected "${ch.expectedOutput}", got "${res.output || '(nothing)'}". Fix the bug & run again!`
+            : `Runtime Error: ${res.error}`;
+        }
+      });
     }
 
     if (nextBtn) {
@@ -432,6 +534,7 @@
     applySolveToProgress,
     getEarnedBadges,
     getDailyChallengeIndex,
-    getLocalDateKey
+    getLocalDateKey,
+    runLiveJsChallenge
   };
 })(window);

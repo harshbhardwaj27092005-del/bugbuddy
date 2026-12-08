@@ -54,6 +54,7 @@
     const backdrop = document.getElementById('duck-modal-backdrop');
     const closeBtn = document.getElementById('duck-modal-close');
     const clearBtn = document.getElementById('duck-clear-btn');
+    const listenBtn = document.getElementById('duck-listen-btn');
     const messagesEl = document.getElementById('duck-messages');
     const form = document.getElementById('duck-form');
     const inputEl = document.getElementById('duck-input');
@@ -66,9 +67,19 @@
     let activeCode = '';
     let history = [];
     let isSending = false;
+    let isSpeakingDuck = false;
 
     function getTone() {
-      return state && state.get('tone') === 'english' ? 'english' : 'hinglish';
+      const t = state && state.get('tone');
+      return (t === 'english' || t === 'hindi') ? t : 'hinglish';
+    }
+
+    function syncDuckListenUi() {
+      if (!listenBtn) return;
+      const speech = global.BugBuddy.speech;
+      listenBtn.hidden = !(speech && speech.isSupported());
+      listenBtn.textContent = isSpeakingDuck ? 'Stop' : 'Listen';
+      listenBtn.setAttribute('aria-pressed', String(isSpeakingDuck));
     }
 
     function appendBubble(role, text) {
@@ -120,10 +131,32 @@
     }
 
     function close() {
+      if (global.BugBuddy.speech) global.BugBuddy.speech.stop();
+      isSpeakingDuck = false;
+      syncDuckListenUi();
       if (!modal.hidden) {
         modal.hidden = true;
       }
     }
+
+    if (listenBtn) {
+      listenBtn.addEventListener('click', () => {
+        const speech = global.BugBuddy.speech;
+        if (!speech) return;
+        if (isSpeakingDuck) {
+          speech.stop();
+          isSpeakingDuck = false;
+          syncDuckListenUi();
+          return;
+        }
+        const lastDuck = [...history].reverse().find((h) => h.role === 'duck');
+        if (lastDuck && speech.speak(lastDuck.text, getTone(), () => { isSpeakingDuck = false; syncDuckListenUi(); })) {
+          isSpeakingDuck = true;
+          syncDuckListenUi();
+        }
+      });
+    }
+    syncDuckListenUi();
 
     async function sendMessage(rawText) {
       const msg = String(rawText || '').trim();

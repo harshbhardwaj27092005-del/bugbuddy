@@ -24,7 +24,7 @@ class ExplainRequest(BaseModel):
 
     code: str = Field(..., min_length=1, max_length=MAX_CODE_LENGTH)
     language: str = Field(default="auto", min_length=1, max_length=40)
-    lang_mode: Literal["hinglish", "english"] = "hinglish"
+    lang_mode: Literal["hinglish", "english", "hindi"] = "hinglish"
     level: Literal["beginner", "pro"] = "beginner"
 
     @field_validator("code")
@@ -68,7 +68,7 @@ class DuckRequest(BaseModel):
     code: str = Field(default="", max_length=MAX_CODE_LENGTH)
     message: str = Field(..., min_length=1, max_length=1000)
     history: list[DuckTurn] = Field(default_factory=list, max_length=8)
-    lang_mode: Literal["hinglish", "english"] = "hinglish"
+    lang_mode: Literal["hinglish", "english", "hindi"] = "hinglish"
     level: Literal["beginner", "pro"] = "beginner"
 
     @field_validator("message")

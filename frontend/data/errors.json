@@ -13,7 +13,16 @@
     },
     "example_bad": "for i in range(5)\n    print(i)",
     "example_good": "for i in range(5):\n    print(i)",
-    "tags": ["syntaxerror", "colon", "for", "if", "def", "while", "missing", "bhul gaya"]
+    "tags": [
+      "syntaxerror",
+      "colon",
+      "for",
+      "if",
+      "def",
+      "while",
+      "missing",
+      "bhul gaya"
+    ]
   },
   {
     "id": "py-indentation-error",
@@ -29,7 +38,15 @@
     },
     "example_bad": "if age >= 18:\nprint('Adult')",
     "example_good": "if age >= 18:\n    print('Adult')",
-    "tags": ["indentationerror", "indent", "space", "tab", "gap", "block", "spacing"]
+    "tags": [
+      "indentationerror",
+      "indent",
+      "space",
+      "tab",
+      "gap",
+      "block",
+      "spacing"
+    ]
   },
   {
     "id": "py-name-error",
@@ -45,7 +62,14 @@
     },
     "example_bad": "print(totalMarks)",
     "example_good": "totalMarks = 95\nprint(totalMarks)",
-    "tags": ["nameerror", "not defined", "variable", "spelling", "typo", "declare"]
+    "tags": [
+      "nameerror",
+      "not defined",
+      "variable",
+      "spelling",
+      "typo",
+      "declare"
+    ]
   },
   {
     "id": "py-type-concat",
@@ -61,7 +85,16 @@
     },
     "example_bad": "age = 17\nprint('Age: ' + age)",
     "example_good": "age = 17\nprint(f'Age: {age}')",
-    "tags": ["typeerror", "str", "int", "concatenate", "jodna", "string", "number", "f-string"]
+    "tags": [
+      "typeerror",
+      "str",
+      "int",
+      "concatenate",
+      "jodna",
+      "string",
+      "number",
+      "f-string"
+    ]
   },
   {
     "id": "py-index-error",
@@ -77,7 +110,16 @@
     },
     "example_bad": "nums = [10, 20, 30]\nprint(nums[3])",
     "example_good": "nums = [10, 20, 30]\nprint(nums[2])",
-    "tags": ["indexerror", "list", "array", "range", "out of range", "index", "0-based", "bahar"]
+    "tags": [
+      "indexerror",
+      "list",
+      "array",
+      "range",
+      "out of range",
+      "index",
+      "0-based",
+      "bahar"
+    ]
   },
   {
     "id": "py-key-error",
@@ -93,7 +135,14 @@
     },
     "example_bad": "student = {'name': 'Harsh'}\nprint(student['marks'])",
     "example_good": "student = {'name': 'Harsh'}\nprint(student.get('marks', 0))",
-    "tags": ["keyerror", "dict", "dictionary", "key", "missing", "get"]
+    "tags": [
+      "keyerror",
+      "dict",
+      "dictionary",
+      "key",
+      "missing",
+      "get"
+    ]
   },
   {
     "id": "py-zero-division",
@@ -109,7 +158,14 @@
     },
     "example_bad": "total = 100\ncount = 0\navg = total / count",
     "example_good": "total = 100\ncount = 0\navg = total / count if count != 0 else 0",
-    "tags": ["zerodivisionerror", "zero", "divide", "division", "0", "bhag"]
+    "tags": [
+      "zerodivisionerror",
+      "zero",
+      "divide",
+      "division",
+      "0",
+      "bhag"
+    ]
   },
   {
     "id": "py-infinite-loop",
@@ -125,7 +181,18 @@
     },
     "example_bad": "i = 1\nwhile i <= 5:\n    print(i)",
     "example_good": "i = 1\nwhile i <= 5:\n    print(i)\n    i += 1",
-    "tags": ["infinite loop", "loop", "while", "band nahi", "ruk nahi", "rukta nahi", "hang", "freeze", "forever", "chalta ja raha"]
+    "tags": [
+      "infinite loop",
+      "loop",
+      "while",
+      "band nahi",
+      "ruk nahi",
+      "rukta nahi",
+      "hang",
+      "freeze",
+      "forever",
+      "chalta ja raha"
+    ]
   },
   {
     "id": "js-cannot-read-undefined",
@@ -141,7 +208,15 @@
     },
     "example_bad": "const user = undefined;\nconsole.log(user.name);",
     "example_good": "const user = undefined;\nconsole.log(user?.name ?? 'Guest');",
-    "tags": ["typeerror", "undefined", "null", "cannot read", "property", "optional chaining", "khali"]
+    "tags": [
+      "typeerror",
+      "undefined",
+      "null",
+      "cannot read",
+      "property",
+      "optional chaining",
+      "khali"
+    ]
   },
   {
     "id": "js-not-a-function",
@@ -157,7 +232,14 @@
     },
     "example_bad": "const name = 'Harsh';\nname.toUpper();",
     "example_good": "const name = 'Harsh';\nname.toUpperCase();",
-    "tags": ["undefined is not a function", "not a function", "typeerror", "function", "method", "typo"]
+    "tags": [
+      "undefined is not a function",
+      "not a function",
+      "typeerror",
+      "function",
+      "method",
+      "typo"
+    ]
   },
   {
     "id": "js-reference-error",
@@ -173,7 +255,14 @@
     },
     "example_bad": "if (true) {\n  let msg = 'Hi';\n}\nconsole.log(msg);",
     "example_good": "let msg = '';\nif (true) {\n  msg = 'Hi';\n}\nconsole.log(msg);",
-    "tags": ["referenceerror", "not defined", "scope", "let", "const", "block"]
+    "tags": [
+      "referenceerror",
+      "not defined",
+      "scope",
+      "let",
+      "const",
+      "block"
+    ]
   },
   {
     "id": "js-unexpected-token",
@@ -189,7 +278,14 @@
     },
     "example_bad": "function greet(name {\n  console.log(name);\n}",
     "example_good": "function greet(name) {\n  console.log(name);\n}",
-    "tags": ["syntaxerror", "unexpected token", "bracket", "brace", "parenthesis", "missing"]
+    "tags": [
+      "syntaxerror",
+      "unexpected token",
+      "bracket",
+      "brace",
+      "parenthesis",
+      "missing"
+    ]
   },
   {
     "id": "js-const-reassignment",
@@ -205,7 +301,14 @@
     },
     "example_bad": "const score = 10;\nscore = 20;",
     "example_good": "let score = 10;\nscore = 20;",
-    "tags": ["typeerror", "const", "let", "assignment", "constant", "reassign"]
+    "tags": [
+      "typeerror",
+      "const",
+      "let",
+      "assignment",
+      "constant",
+      "reassign"
+    ]
   },
   {
     "id": "js-stack-overflow",
@@ -221,7 +324,15 @@
     },
     "example_bad": "function countDown(n) {\n  console.log(n);\n  countDown(n - 1);\n}",
     "example_good": "function countDown(n) {\n  if (n <= 0) return;\n  console.log(n);\n  countDown(n - 1);\n}",
-    "tags": ["rangeerror", "stack", "recursion", "infinite", "band nahi", "ruk nahi", "loop"]
+    "tags": [
+      "rangeerror",
+      "stack",
+      "recursion",
+      "infinite",
+      "band nahi",
+      "ruk nahi",
+      "loop"
+    ]
   },
   {
     "id": "js-promise-object",
@@ -237,7 +348,14 @@
     },
     "example_bad": "const res = fetch('/api/health');\nconsole.log(res);",
     "example_good": "const res = await fetch('/api/health');\nconsole.log(await res.json());",
-    "tags": ["promise", "pending", "async", "await", "fetch", "object promise"]
+    "tags": [
+      "promise",
+      "pending",
+      "async",
+      "await",
+      "fetch",
+      "object promise"
+    ]
   },
   {
     "id": "js-double-vs-triple-equals",
@@ -253,7 +371,15 @@
     },
     "example_bad": "if ('5' == 5) {\n  console.log('Matched text with number!');\n}",
     "example_good": "if ('5' === 5) {\n  console.log('Only matches exact type');\n}",
-    "tags": ["==", "===", "comparison", "equality", "string", "number", "bug"]
+    "tags": [
+      "==",
+      "===",
+      "comparison",
+      "equality",
+      "string",
+      "number",
+      "bug"
+    ]
   },
   {
     "id": "c-segfault",
@@ -269,7 +395,15 @@
     },
     "example_bad": "int n;\nscanf(\"%d\", n);",
     "example_good": "int n;\nscanf(\"%d\", &n);",
-    "tags": ["segmentation fault", "segfault", "pointer", "memory", "crash", "scanf", "null"]
+    "tags": [
+      "segmentation fault",
+      "segfault",
+      "pointer",
+      "memory",
+      "crash",
+      "scanf",
+      "null"
+    ]
   },
   {
     "id": "c-missing-semicolon",
@@ -285,7 +419,14 @@
     },
     "example_bad": "printf(\"Hello\")\nreturn 0;",
     "example_good": "printf(\"Hello\");\nreturn 0;",
-    "tags": ["semicolon", "missing semicolon", ";", "expected ';'", "syntax", "bhul gaya"]
+    "tags": [
+      "semicolon",
+      "missing semicolon",
+      ";",
+      "expected ';'",
+      "syntax",
+      "bhul gaya"
+    ]
   },
   {
     "id": "c-scanf-newline",
@@ -301,7 +442,14 @@
     },
     "example_bad": "scanf(\"%d\", &n);\nscanf(\"%c\", &ch);",
     "example_good": "scanf(\"%d\", &n);\nscanf(\" %c\", &ch);",
-    "tags": ["scanf", "skip", "char", "input", "newline", "buffer"]
+    "tags": [
+      "scanf",
+      "skip",
+      "char",
+      "input",
+      "newline",
+      "buffer"
+    ]
   },
   {
     "id": "c-array-out-of-bounds",
@@ -317,7 +465,15 @@
     },
     "example_bad": "int a[3] = {1, 2, 3};\nfor (int i = 0; i <= 3; i++) printf(\"%d \", a[i]);",
     "example_good": "int a[3] = {1, 2, 3};\nfor (int i = 0; i < 3; i++) printf(\"%d \", a[i]);",
-    "tags": ["array", "bounds", "garbage", "index", "loop", "off by one", "bahar"]
+    "tags": [
+      "array",
+      "bounds",
+      "garbage",
+      "index",
+      "loop",
+      "off by one",
+      "bahar"
+    ]
   },
   {
     "id": "c-uninitialized-var",
@@ -333,7 +489,13 @@
     },
     "example_bad": "int sum;\nsum = sum + 10;",
     "example_good": "int sum = 0;\nsum = sum + 10;",
-    "tags": ["uninitialized", "garbage", "sum", "zero", "variable"]
+    "tags": [
+      "uninitialized",
+      "garbage",
+      "sum",
+      "zero",
+      "variable"
+    ]
   },
   {
     "id": "c-assign-in-if",
@@ -349,7 +511,14 @@
     },
     "example_bad": "if (x = 5) {\n  printf(\"Equal\");\n}",
     "example_good": "if (x == 5) {\n  printf(\"Equal\");\n}",
-    "tags": ["=", "==", "if", "condition", "assignment", "always true"]
+    "tags": [
+      "=",
+      "==",
+      "if",
+      "condition",
+      "assignment",
+      "always true"
+    ]
   },
   {
     "id": "c-integer-division",
@@ -365,7 +534,14 @@
     },
     "example_bad": "float avg = 5 / 2;",
     "example_good": "float avg = 5.0f / 2;",
-    "tags": ["division", "integer", "float", "decimal", "truncation", "2.5"]
+    "tags": [
+      "division",
+      "integer",
+      "float",
+      "decimal",
+      "truncation",
+      "2.5"
+    ]
   },
   {
     "id": "cpp-cout-not-declared",
@@ -381,7 +557,14 @@
     },
     "example_bad": "int main() {\n  cout << \"Hi\";\n}",
     "example_good": "#include <iostream>\nint main() {\n  std::cout << \"Hi\";\n}",
-    "tags": ["cout", "cin", "namespace", "std", "iostream", "not declared"]
+    "tags": [
+      "cout",
+      "cin",
+      "namespace",
+      "std",
+      "iostream",
+      "not declared"
+    ]
   },
   {
     "id": "cpp-stream-arrows",
@@ -397,7 +580,14 @@
     },
     "example_bad": "int x;\ncin << x;\ncout >> x;",
     "example_good": "int x;\ncin >> x;\ncout << x;",
-    "tags": ["cout", "cin", "operator", "<<", ">>", "arrows"]
+    "tags": [
+      "cout",
+      "cin",
+      "operator",
+      "<<",
+      ">>",
+      "arrows"
+    ]
   },
   {
     "id": "cpp-vector-segfault",
@@ -413,7 +603,14 @@
     },
     "example_bad": "std::vector<int> v;\nv[0] = 10;",
     "example_good": "std::vector<int> v;\nv.push_back(10);",
-    "tags": ["vector", "segmentation fault", "segfault", "push_back", "pointer", "crash"]
+    "tags": [
+      "vector",
+      "segmentation fault",
+      "segfault",
+      "push_back",
+      "pointer",
+      "crash"
+    ]
   },
   {
     "id": "cpp-undefined-reference",
@@ -429,7 +626,13 @@
     },
     "example_bad": "void greet();\nint main() { greet(); }",
     "example_good": "void greet() {}\nint main() { greet(); }",
-    "tags": ["undefined reference", "linker", "ld", "main", "function"]
+    "tags": [
+      "undefined reference",
+      "linker",
+      "ld",
+      "main",
+      "function"
+    ]
   },
   {
     "id": "cpp-unsigned-underflow",
@@ -445,7 +648,15 @@
     },
     "example_bad": "for (size_t i = 3; i >= 0; i--) { }",
     "example_good": "for (int i = 3; i >= 0; i--) { }",
-    "tags": ["infinite loop", "unsigned", "size_t", "underflow", "loop", "band nahi", "ruk nahi"]
+    "tags": [
+      "infinite loop",
+      "unsigned",
+      "size_t",
+      "underflow",
+      "loop",
+      "band nahi",
+      "ruk nahi"
+    ]
   },
   {
     "id": "cpp-vector-out-of-range",
@@ -461,7 +672,13 @@
     },
     "example_bad": "std::vector<int> a = {1, 2};\nint x = a.at(2);",
     "example_good": "std::vector<int> a = {1, 2};\nint x = a.at(1);",
-    "tags": ["out_of_range", "vector", "at", "index", "bounds"]
+    "tags": [
+      "out_of_range",
+      "vector",
+      "at",
+      "index",
+      "bounds"
+    ]
   },
   {
     "id": "cpp-missing-return",
@@ -477,7 +694,13 @@
     },
     "example_bad": "int maxVal(int a, int b) {\n  if (a > b) return a;\n}",
     "example_good": "int maxVal(int a, int b) {\n  if (a > b) return a;\n  return b;\n}",
-    "tags": ["return", "non-void", "warning", "function", "garbage"]
+    "tags": [
+      "return",
+      "non-void",
+      "warning",
+      "function",
+      "garbage"
+    ]
   },
   {
     "id": "java-npe",
@@ -493,7 +716,13 @@
     },
     "example_bad": "String name = null;\nSystem.out.println(name.length());",
     "example_good": "String name = \"\";\nSystem.out.println(name.length());",
-    "tags": ["nullpointerexception", "null", "npe", "object", "khali"]
+    "tags": [
+      "nullpointerexception",
+      "null",
+      "npe",
+      "object",
+      "khali"
+    ]
   },
   {
     "id": "java-array-oob",
@@ -509,7 +738,14 @@
     },
     "example_bad": "int[] a = {1, 2, 3};\nfor (int i = 0; i <= a.length; i++) {}",
     "example_good": "int[] a = {1, 2, 3};\nfor (int i = 0; i < a.length; i++) {}",
-    "tags": ["arrayindexoutofboundsexception", "array", "index", "length", "out of bounds", "bahar"]
+    "tags": [
+      "arrayindexoutofboundsexception",
+      "array",
+      "index",
+      "length",
+      "out of bounds",
+      "bahar"
+    ]
   },
   {
     "id": "java-semicolon",
@@ -525,7 +761,13 @@
     },
     "example_bad": "System.out.println(\"Hi\")",
     "example_good": "System.out.println(\"Hi\");",
-    "tags": ["semicolon", ";", "missing semicolon", "expected", "bhul gaya"]
+    "tags": [
+      "semicolon",
+      ";",
+      "missing semicolon",
+      "expected",
+      "bhul gaya"
+    ]
   },
   {
     "id": "java-non-static",
@@ -541,7 +783,13 @@
     },
     "example_bad": "class App {\n  void hi() {}\n  public static void main(String[] a) { hi(); }\n}",
     "example_good": "class App {\n  static void hi() {}\n  public static void main(String[] a) { hi(); }\n}",
-    "tags": ["static", "non-static", "main", "object", "method"]
+    "tags": [
+      "static",
+      "non-static",
+      "main",
+      "object",
+      "method"
+    ]
   },
   {
     "id": "java-string-equals",
@@ -557,7 +805,13 @@
     },
     "example_bad": "if (input == \"yes\") { }",
     "example_good": "if (\"yes\".equals(input)) { }",
-    "tags": ["string", "equals", "==", "compare", "text"]
+    "tags": [
+      "string",
+      "equals",
+      "==",
+      "compare",
+      "text"
+    ]
   },
   {
     "id": "java-classname-mismatch",
@@ -573,7 +827,12 @@
     },
     "example_bad": "// File: test.java\npublic class Main { }",
     "example_good": "// File: Main.java\npublic class Main { }",
-    "tags": ["filename", "public class", "compile", "class name"]
+    "tags": [
+      "filename",
+      "public class",
+      "compile",
+      "class name"
+    ]
   },
   {
     "id": "java-scanner-nextline",
@@ -589,7 +848,13 @@
     },
     "example_bad": "int age = sc.nextInt();\nString name = sc.nextLine();",
     "example_good": "int age = sc.nextInt();\nsc.nextLine();\nString name = sc.nextLine();",
-    "tags": ["scanner", "nextline", "nextint", "skip", "input"]
+    "tags": [
+      "scanner",
+      "nextline",
+      "nextint",
+      "skip",
+      "input"
+    ]
   },
   {
     "id": "html-unclosed-tag",
@@ -605,7 +870,15 @@
     },
     "example_bad": "<div class=\"card\">\n  <h2>Title\n</div>",
     "example_good": "<div class=\"card\">\n  <h2>Title</h2>\n</div>",
-    "tags": ["unclosed tag", "tag", "html", "closing", "layout", "div", "band nahi kiya"]
+    "tags": [
+      "unclosed tag",
+      "tag",
+      "html",
+      "closing",
+      "layout",
+      "div",
+      "band nahi kiya"
+    ]
   },
   {
     "id": "html-broken-image",
@@ -621,7 +894,16 @@
     },
     "example_bad": "<img src=\"logo.JPG\">",
     "example_good": "<img src=\"./assets/logo.png\" alt=\"BugBuddy logo\">",
-    "tags": ["img", "image", "photo", "src", "broken", "alt", "path", "dikh nahi"]
+    "tags": [
+      "img",
+      "image",
+      "photo",
+      "src",
+      "broken",
+      "alt",
+      "path",
+      "dikh nahi"
+    ]
   },
   {
     "id": "html-form-reload",
@@ -637,7 +919,14 @@
     },
     "example_bad": "<form>\n  <button onclick=\"addCard()\">Add</button>\n</form>",
     "example_good": "<form>\n  <button type=\"button\" onclick=\"addCard()\">Add</button>\n</form>",
-    "tags": ["form", "reload", "refresh", "button", "submit", "preventdefault"]
+    "tags": [
+      "form",
+      "reload",
+      "refresh",
+      "button",
+      "submit",
+      "preventdefault"
+    ]
   },
   {
     "id": "html-duplicate-id",
@@ -653,7 +942,13 @@
     },
     "example_bad": "<button id=\"btn\">Save</button>\n<button id=\"btn\">Delete</button>",
     "example_good": "<button id=\"save-btn\" class=\"btn\">Save</button>\n<button id=\"del-btn\" class=\"btn\">Delete</button>",
-    "tags": ["id", "duplicate", "getelementbyid", "label", "class"]
+    "tags": [
+      "id",
+      "duplicate",
+      "getelementbyid",
+      "label",
+      "class"
+    ]
   },
   {
     "id": "html-script-null-dom",
@@ -669,7 +964,14 @@
     },
     "example_bad": "<head>\n  <script src=\"./app.js\"></script>\n</head>",
     "example_good": "<head>\n  <script defer src=\"./app.js\"></script>\n</head>",
-    "tags": ["script", "defer", "null", "dom", "head", "body"]
+    "tags": [
+      "script",
+      "defer",
+      "null",
+      "dom",
+      "head",
+      "body"
+    ]
   },
   {
     "id": "html-wrong-relative-path",
@@ -685,7 +987,14 @@
     },
     "example_bad": "<link rel=\"stylesheet\" href=\"/css/styles.css\">",
     "example_good": "<link rel=\"stylesheet\" href=\"./css/styles.css\">",
-    "tags": ["404", "path", "github pages", "css", "link", "relative"]
+    "tags": [
+      "404",
+      "path",
+      "github pages",
+      "css",
+      "link",
+      "relative"
+    ]
   },
   {
     "id": "css-missing-dot-selector",
@@ -701,7 +1010,14 @@
     },
     "example_bad": "card { background: #1A222D; }",
     "example_good": ".card { background: #1A222D; }",
-    "tags": ["css", "selector", "class", "dot", "not working", "specificity"]
+    "tags": [
+      "css",
+      "selector",
+      "class",
+      "dot",
+      "not working",
+      "specificity"
+    ]
   },
   {
     "id": "css-flex-not-centering",
@@ -717,7 +1033,14 @@
     },
     "example_bad": ".box {\n  justify-content: center;\n  align-items: center;\n}",
     "example_good": ".box {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 200px;\n}",
-    "tags": ["flexbox", "center", "align", "justify", "beech", "display flex"]
+    "tags": [
+      "flexbox",
+      "center",
+      "align",
+      "justify",
+      "beech",
+      "display flex"
+    ]
   },
   {
     "id": "css-box-sizing-overflow",
@@ -733,7 +1056,14 @@
     },
     "example_bad": "input {\n  width: 100%;\n  padding: 16px;\n}",
     "example_good": "* { box-sizing: border-box; }\ninput {\n  width: 100%;\n  padding: 16px;\n}",
-    "tags": ["box-sizing", "border-box", "overflow", "width", "padding", "bahar"]
+    "tags": [
+      "box-sizing",
+      "border-box",
+      "overflow",
+      "width",
+      "padding",
+      "bahar"
+    ]
   },
   {
     "id": "css-zindex-ignored",
@@ -749,7 +1079,13 @@
     },
     "example_bad": ".modal-backdrop {\n  z-index: 50;\n}",
     "example_good": ".modal-backdrop {\n  position: fixed;\n  z-index: 50;\n}",
-    "tags": ["z-index", "position", "overlay", "layer", "not working"]
+    "tags": [
+      "z-index",
+      "position",
+      "overlay",
+      "layer",
+      "not working"
+    ]
   },
   {
     "id": "css-mobile-horizontal-scroll",
@@ -765,7 +1101,14 @@
     },
     "example_bad": ".card { width: 500px; }",
     "example_good": ".card { width: 100%; max-width: 500px; }",
-    "tags": ["mobile", "responsive", "horizontal scroll", "overflow", "390px", "width"]
+    "tags": [
+      "mobile",
+      "responsive",
+      "horizontal scroll",
+      "overflow",
+      "390px",
+      "width"
+    ]
   },
   {
     "id": "css-missing-semicolon",
@@ -781,7 +1124,13 @@
     },
     "example_bad": ".btn {\n  color: #10151C\n  background: #B6F04A;\n}",
     "example_good": ".btn {\n  color: #10151C;\n  background: #B6F04A;\n}",
-    "tags": ["css", "semicolon", ";", "missing", "property ignored"]
+    "tags": [
+      "css",
+      "semicolon",
+      ";",
+      "missing",
+      "property ignored"
+    ]
   },
   {
     "id": "sql-syntax-near",
@@ -797,7 +1146,14 @@
     },
     "example_bad": "SELECT name, age, FROM students;",
     "example_good": "SELECT name, age FROM students;",
-    "tags": ["sql", "syntax", "select", "from", "where", "comma"]
+    "tags": [
+      "sql",
+      "syntax",
+      "select",
+      "from",
+      "where",
+      "comma"
+    ]
   },
   {
     "id": "sql-unknown-column",
@@ -813,7 +1169,14 @@
     },
     "example_bad": "SELECT * FROM users WHERE name = Harsh;",
     "example_good": "SELECT * FROM users WHERE name = 'Harsh';",
-    "tags": ["sql", "unknown column", "where", "quotes", "string", "column"]
+    "tags": [
+      "sql",
+      "unknown column",
+      "where",
+      "quotes",
+      "string",
+      "column"
+    ]
   },
   {
     "id": "sql-ambiguous-column",
@@ -829,7 +1192,14 @@
     },
     "example_bad": "SELECT id, name FROM users u JOIN orders o ON u.id = o.user_id;",
     "example_good": "SELECT u.id, u.name FROM users u JOIN orders o ON u.id = o.user_id;",
-    "tags": ["sql", "ambiguous", "join", "alias", "column", "id"]
+    "tags": [
+      "sql",
+      "ambiguous",
+      "join",
+      "alias",
+      "column",
+      "id"
+    ]
   },
   {
     "id": "sql-update-without-where",
@@ -845,7 +1215,14 @@
     },
     "example_bad": "DELETE FROM users;",
     "example_good": "DELETE FROM users WHERE id = 5;",
-    "tags": ["sql", "delete", "update", "where", "all rows", "data loss"]
+    "tags": [
+      "sql",
+      "delete",
+      "update",
+      "where",
+      "all rows",
+      "data loss"
+    ]
   },
   {
     "id": "sql-null-equals",
@@ -861,7 +1238,14 @@
     },
     "example_bad": "SELECT * FROM students WHERE email = NULL;",
     "example_good": "SELECT * FROM students WHERE email IS NULL;",
-    "tags": ["sql", "null", "is null", "empty", "khali", "0 rows"]
+    "tags": [
+      "sql",
+      "null",
+      "is null",
+      "empty",
+      "khali",
+      "0 rows"
+    ]
   },
   {
     "id": "sql-group-by",
@@ -877,7 +1261,13 @@
     },
     "example_bad": "SELECT dept, name, COUNT(*) FROM emp GROUP BY dept;",
     "example_good": "SELECT dept, COUNT(*) FROM emp GROUP BY dept;",
-    "tags": ["sql", "group by", "count", "sum", "aggregate"]
+    "tags": [
+      "sql",
+      "group by",
+      "count",
+      "sum",
+      "aggregate"
+    ]
   },
   {
     "id": "sql-unique-constraint",
@@ -893,6 +1283,453 @@
     },
     "example_bad": "INSERT INTO users (id, email) VALUES (1, 'a@b.com'); -- 1 already exists",
     "example_good": "INSERT INTO users (email) VALUES ('new@b.com');",
-    "tags": ["sql", "primary key", "unique", "duplicate", "constraint", "insert"]
+    "tags": [
+      "sql",
+      "primary key",
+      "unique",
+      "duplicate",
+      "constraint",
+      "insert"
+    ]
+  },
+  {
+    "id": "py-mutable-default-arg",
+    "title": "Python: Mutable Default Argument Shared Across Calls",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Function parameter mein `def add(item, arr=[])` dene se list sirf ek baar banti hai aur har call mein purana data chipakta rehta hai.",
+      "english": "Default mutable arguments (`[]` or `{}`) are evaluated once at function definition time and shared across all calls."
+    },
+    "fix": {
+      "hinglish": "Default value `None` rakho aur function ke andar `if arr is None: arr = []` likho.",
+      "english": "Use `None` as the default value and initialize a fresh list/dict inside the function body."
+    },
+    "example_bad": "def add_item(x, bucket=[]):\n    bucket.append(x)\n    return bucket",
+    "example_good": "def add_item(x, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(x)\n    return bucket",
+    "tags": [
+      "python",
+      "mutable",
+      "default argument",
+      "list",
+      "function"
+    ]
+  },
+  {
+    "id": "py-dict-keyerror",
+    "title": "Python: KeyError on Missing Dictionary Key",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Dictionary mein jo key exist hi nahi karti usko directly `data[\"score\"]` se access karne par `KeyError` aata hai.",
+      "english": "Direct bracket indexing `dict[key]` raises `KeyError` when the key is absent from the dictionary."
+    },
+    "fix": {
+      "hinglish": "`data.get(\"score\", 0)` use karo ya pehle `if \"score\" in data:` check lagao.",
+      "english": "Use `dict.get(key, default)` or check `if key in data:` before indexing."
+    },
+    "example_bad": "user = {\"name\": \"Asha\"}\nprint(user[\"marks\"])",
+    "example_good": "user = {\"name\": \"Asha\"}\nprint(user.get(\"marks\", 0))",
+    "tags": [
+      "python",
+      "keyerror",
+      "dict",
+      "dictionary",
+      "get"
+    ]
+  },
+  {
+    "id": "py-unboundlocalerror",
+    "title": "Python: UnboundLocalError Reading Before Local Assignment",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Function ke andar variable ko reassign karne par Python use local maan leta hai, isliye assignment se pehle use padhne par error aata hai.",
+      "english": "Assigning to a variable anywhere inside a function marks it local, causing reads before assignment to raise `UnboundLocalError`."
+    },
+    "fix": {
+      "hinglish": "Variable ko function parameter ke through pass/return karo ya outer scope ke liye `nonlocal` / `global` clearly use karo.",
+      "english": "Pass the value as a parameter and return the updated value, or explicitly declare `nonlocal`/`global` if modifying outer state."
+    },
+    "example_bad": "count = 0\ndef inc():\n    count += 1\ninc()",
+    "example_good": "def inc(count):\n    return count + 1\ncount = inc(0)",
+    "tags": [
+      "python",
+      "unboundlocalerror",
+      "scope",
+      "local",
+      "global"
+    ]
+  },
+  {
+    "id": "py-recursionerror",
+    "title": "Python: RecursionError Maximum Recursion Depth Exceeded",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Recursive function mein base case missing hai ya input base case ki taraf badh nahi raha, isliye stack overflow ho gaya.",
+      "english": "Missing or unreachable base case causes infinite recursion until Python hits its recursion limit (~1000 frames)."
+    },
+    "fix": {
+      "hinglish": "Top par clear base case lagao (`if n <= 1: return 1`) aur har recursive call mein input size kam karo, ya loop use karo.",
+      "english": "Add a terminating base case at the top and ensure every recursive step moves toward it, or convert to an iterative loop."
+    },
+    "example_bad": "def fact(n):\n    return n * fact(n - 1)",
+    "example_good": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)",
+    "tags": [
+      "python",
+      "recursionerror",
+      "recursion",
+      "base case",
+      "stack"
+    ]
+  },
+  {
+    "id": "py-file-not-found",
+    "title": "Python: FileNotFoundError Opening Relative Path",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Script kisi aur folder se run hui ya filename galat hai, isliye Python ko relative path par file nahi mili.",
+      "english": "Relative file paths resolve from the current working directory (`os.getcwd()`), not necessarily the script directory."
+    },
+    "fix": {
+      "hinglish": "`pathlib.Path(__file__).resolve().parent / \"data.txt\"` use karo ya `os.path.exists()` se check karo.",
+      "english": "Build paths relative to `Path(__file__).resolve().parent` or verify existence before opening."
+    },
+    "example_bad": "with open(\"notes.txt\") as f:\n    print(f.read())",
+    "example_good": "from pathlib import Path\np = Path(__file__).resolve().parent / \"notes.txt\"\nif p.exists():\n    print(p.read_text())",
+    "tags": [
+      "python",
+      "filenotfounderror",
+      "path",
+      "open",
+      "file"
+    ]
+  },
+  {
+    "id": "js-async-missing-await",
+    "title": "JavaScript: Getting [object Promise] Instead of Data (Missing await)",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "`fetch()` ya `async` function ke aage `await` lagana bhool gaye, isliye variable mein actual value ke bajaye pending Promise aa gaya.",
+      "english": "Calling an `async` function or `fetch()` without `await` returns a `Promise` object instead of the resolved value."
+    },
+    "fix": {
+      "hinglish": "`async` function ke andar `const res = await fetch(url); const data = await res.json();` likho.",
+      "english": "Mark the enclosing function `async` and `await` both `fetch(...)` and `res.json()`."
+    },
+    "example_bad": "async function load() {\n  const data = fetch(\"/api/user\").then(r => r.json());\n  console.log(data.name);\n}",
+    "example_good": "async function load() {\n  const res = await fetch(\"/api/user\");\n  const data = await res.json();\n  console.log(data.name);\n}",
+    "tags": [
+      "javascript",
+      "promise",
+      "async",
+      "await",
+      "fetch"
+    ]
+  },
+  {
+    "id": "js-map-undefined-return",
+    "title": "JavaScript: Array.map() Returning Array of undefined",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "Arrow function mein curly braces `{ ... }` lagane ke baad `return` likhna bhool gaye, isliye `.map()` har element ke liye `undefined` de raha hai.",
+      "english": "Using curly braces `{}` in an arrow callback without an explicit `return` statement makes the callback return `undefined`."
+    },
+    "fix": {
+      "hinglish": "Ya toh `{ return x * 2; }` likho ya implicit return `x => x * 2` use karo.",
+      "english": "Either add `return` inside `{ ... }` or use a concise expression body without braces."
+    },
+    "example_bad": "const doubled = [1, 2, 3].map(n => { n * 2 });",
+    "example_good": "const doubled = [1, 2, 3].map(n => n * 2);",
+    "tags": [
+      "javascript",
+      "map",
+      "arrow function",
+      "undefined",
+      "return"
+    ]
+  },
+  {
+    "id": "js-json-parse-syntax",
+    "title": "JavaScript: SyntaxError Unexpected token in JSON.parse",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "`JSON.parse()` ko valid JSON string ke bajaye HTML error page (`<...`), empty string, ya already-parsed object mila.",
+      "english": "`JSON.parse()` fails when given an empty string, HTML error page, trailing comma, or an object that was already parsed."
+    },
+    "fix": {
+      "hinglish": "`response.ok` aur `Content-Type` check karo, aur `JSON.parse()` ko `try/catch` mein rakho.",
+      "english": "Verify `res.ok` before parsing, avoid double-parsing objects, and wrap `JSON.parse` in `try/catch`."
+    },
+    "example_bad": "const data = JSON.parse(localStorage.getItem(\"prefs\"));\nconsole.log(data.theme);",
+    "example_good": "let data = {};\ntry {\n  data = JSON.parse(localStorage.getItem(\"prefs\") || \"{}\");\n} catch (_) {}",
+    "tags": [
+      "javascript",
+      "json",
+      "syntaxerror",
+      "parse",
+      "localstorage"
+    ]
+  },
+  {
+    "id": "js-dom-null-addeventlistener",
+    "title": "JavaScript: Cannot read properties of null (reading addEventListener)",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "`document.getElementById()` ne `null` diya kyunki `<script>` HTML elements load hone se pehle run ho gaya ya ID spelling galat hai.",
+      "english": "`querySelector`/`getElementById` returned `null` because the DOM element does not exist yet or the selector ID/class mismatches."
+    },
+    "fix": {
+      "hinglish": "Script ko `<script defer>` se load karo ya `DOMContentLoaded` ke andar chalao, aur `if (btn)` null check lagao.",
+      "english": "Add `defer` to the `<script>` tag, wrap setup in `DOMContentLoaded`, and guard against `null`."
+    },
+    "example_bad": "document.getElementById(\"submitBtn\").addEventListener(\"click\", save);",
+    "example_good": "const btn = document.getElementById(\"submitBtn\");\nif (btn) btn.addEventListener(\"click\", save);",
+    "tags": [
+      "javascript",
+      "dom",
+      "null",
+      "addeventlistener",
+      "getelementbyid"
+    ]
+  },
+  {
+    "id": "js-var-loop-closure",
+    "title": "JavaScript: var Inside Loop Captures Final Counter Value",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "`for (var i = 0; ...)` mein `var` function-scoped hota hai, isliye saare `setTimeout` ya click callbacks ek hi `i` share karte hain.",
+      "english": "`var` is function-scoped, so asynchronous callbacks inside a loop all read the loop variable after the loop finishes."
+    },
+    "fix": {
+      "hinglish": "`var` ki jagah `let` use karo taaki har iteration ko apna block-scoped `i` mile.",
+      "english": "Replace `var` with `let` so each iteration gets its own block-scoped binding."
+    },
+    "example_bad": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 50);\n}",
+    "example_good": "for (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 50);\n}",
+    "tags": [
+      "javascript",
+      "closure",
+      "var",
+      "let",
+      "settimeout",
+      "loop"
+    ]
+  },
+  {
+    "id": "c-scanf-missing-ampersand",
+    "title": "C: Segmentation Fault in scanf (Missing & Address-of Operator)",
+    "language": "C",
+    "cause": {
+      "hinglish": "`scanf(\"%d\", n);` mein `&n` bhoolne se `scanf` variable ki value ko memory address samajh kar write karta hai aur program crash hota hai.",
+      "english": "`scanf` expects a pointer (`&n`) for scalar types; passing the uninitialized value of `n` writes to an invalid memory address."
+    },
+    "fix": {
+      "hinglish": "Non-array variables ke liye `&` lagao: `scanf(\"%d\", &n);` (`char str[]` array khud pointer hota hai).",
+      "english": "Pass the address `&n` to `scanf` for scalars (`int`, `float`, `char`), and check its return value."
+    },
+    "example_bad": "int age;\nscanf(\"%d\", age);",
+    "example_good": "int age = 0;\nscanf(\"%d\", &age);",
+    "tags": [
+      "c",
+      "scanf",
+      "segfault",
+      "pointer",
+      "ampersand"
+    ]
+  },
+  {
+    "id": "c-dangling-semicolon-if",
+    "title": "C/C++: Stray Semicolon After if(...) or for(...) Runs Body Always",
+    "language": "C",
+    "cause": {
+      "hinglish": "`if (x > 5);` ke turant baad semicolon lagane se `if` wahin khatam ho jata hai aur neeche ka block har haal mein chal jata hai.",
+      "english": "A trailing semicolon directly after `if (...)` or `for (...)` creates an empty statement, detaching the following block from the condition."
+    },
+    "fix": {
+      "hinglish": "Condition ke baad semicolon hatao aur hamesha `{ ... }` braces lagao.",
+      "english": "Remove the semicolon after the closing parenthesis and wrap the body in `{ ... }`."
+    },
+    "example_bad": "if (score >= 40);\n    printf(\"Pass\\n\");",
+    "example_good": "if (score >= 40) {\n    printf(\"Pass\\n\");\n}",
+    "tags": [
+      "c",
+      "cpp",
+      "semicolon",
+      "if",
+      "logic"
+    ]
+  },
+  {
+    "id": "c-string-null-terminator",
+    "title": "C: Missing Null Terminator \\0 Corrupts printf(\"%s\")",
+    "language": "C",
+    "cause": {
+      "hinglish": "Char array ko manually fill karte waqt last mein `'\\0'` na rakhne se `printf` aur `strlen` garbage memory padhte rehte hain.",
+      "english": "C strings require a trailing `'\\0'` byte; forgetting it causes string functions to read past the buffer."
+    },
+    "fix": {
+      "hinglish": "Array size `len + 1` rakho aur end mein `str[i] = '\\0';` zaroor assign karo.",
+      "english": "Allocate one extra byte for `'\\0'` and explicitly null-terminate the array after writing characters."
+    },
+    "example_bad": "char s[3] = {'H', 'i', '!'};\nprintf(\"%s\", s);",
+    "example_good": "char s[4] = {'H', 'i', '!', '\\0'};\nprintf(\"%s\", s);",
+    "tags": [
+      "c",
+      "string",
+      "null terminator",
+      "char array",
+      "buffer"
+    ]
+  },
+  {
+    "id": "java-scanner-nextline-skip",
+    "title": "Java: Scanner.nextLine() Skipped After nextInt()",
+    "language": "Java",
+    "cause": {
+      "hinglish": "`nextInt()` sirf number padhta hai aur Enter (`\\n`) buffer mein chhod deta hai, jise agla `nextLine()` empty line ke roop mein kha jata hai.",
+      "english": "`nextInt()` does not consume the trailing newline character, so the subsequent `nextLine()` immediately reads an empty string."
+    },
+    "fix": {
+      "hinglish": "`nextInt()` ke baad ek extra `sc.nextLine();` call karo ya `Integer.parseInt(sc.nextLine())` use karo.",
+      "english": "Consume the leftover newline with `sc.nextLine()` right after `nextInt()`, or parse lines with `Integer.parseInt(sc.nextLine())`."
+    },
+    "example_bad": "int n = sc.nextInt();\nString name = sc.nextLine();",
+    "example_good": "int n = sc.nextInt();\nsc.nextLine();\nString name = sc.nextLine();",
+    "tags": [
+      "java",
+      "scanner",
+      "nextline",
+      "nextint",
+      "input"
+    ]
+  },
+  {
+    "id": "java-arraylist-concurrent-mod",
+    "title": "Java: ConcurrentModificationException Removing Inside for-each",
+    "language": "Java",
+    "cause": {
+      "hinglish": "Enhanced `for (String s : list)` loop chalte waqt directly `list.remove(s)` karne par iterator fail ho jata hai.",
+      "english": "Modifying a collection directly via `list.remove(...)` while iterating over it with a for-each loop invalidates the iterator."
+    },
+    "fix": {
+      "hinglish": "`list.removeIf(s -> ...)` ya `Iterator.remove()` use karo.",
+      "english": "Use `list.removeIf(predicate)` or remove safely through an explicit `Iterator`."
+    },
+    "example_bad": "for (Integer x : nums) {\n    if (x < 0) nums.remove(x);\n}",
+    "example_good": "nums.removeIf(x -> x < 0);",
+    "tags": [
+      "java",
+      "arraylist",
+      "concurrentmodificationexception",
+      "removeif"
+    ]
+  },
+  {
+    "id": "html-form-page-reload",
+    "title": "HTML/JS: Form Submit Reloads Page & Loses Output",
+    "language": "HTML",
+    "cause": {
+      "hinglish": "`<form>` ke andar `<button>` ka default type `\"submit\"` hota hai, jo click par page reload kar deta hai aur JS result gayab ho jata hai.",
+      "english": "Buttons inside a `<form>` default to `type=\"submit\"`, triggering a full page navigation unless prevented."
+    },
+    "fix": {
+      "hinglish": "Normal action button par `type=\"button\"` lagao, ya submit handler mein `event.preventDefault()` likho.",
+      "english": "Add `type=\"button\"` on non-submit buttons, or call `e.preventDefault()` inside the form `submit` listener."
+    },
+    "example_bad": "<form><button onclick=\"calc()\">Run</button></form>",
+    "example_good": "<form><button type=\"button\" onclick=\"calc()\">Run</button></form>",
+    "tags": [
+      "html",
+      "form",
+      "button",
+      "reload",
+      "preventdefault"
+    ]
+  },
+  {
+    "id": "sql-group-by-missing-col",
+    "title": "SQL: Column Must Appear in GROUP BY Clause or Aggregate Function",
+    "language": "SQL",
+    "cause": {
+      "hinglish": "`SELECT name, COUNT(*)` likhne par `name` na aggregate function mein hai na `GROUP BY` mein, isliye SQL ambiguous query reject kar deta hai.",
+      "english": "Every non-aggregated column in the `SELECT` list must also be included in the `GROUP BY` clause."
+    },
+    "fix": {
+      "hinglish": "`SELECT` ke saare non-aggregate columns ko `GROUP BY` mein add karo.",
+      "english": "Include every unaggregated selected column in `GROUP BY`."
+    },
+    "example_bad": "SELECT dept, role, COUNT(*) FROM staff GROUP BY dept;",
+    "example_good": "SELECT dept, role, COUNT(*) FROM staff GROUP BY dept, role;",
+    "tags": [
+      "sql",
+      "group by",
+      "aggregate",
+      "select",
+      "count"
+    ]
+  },
+  {
+    "id": "py-list-modify-while-iterating",
+    "title": "Python: Skipping Elements When Removing from List During Loop",
+    "language": "Python",
+    "cause": {
+      "hinglish": "Same list par `for x in nums:` chalate waqt `nums.remove(x)` karne se index shift ho jata hai aur agla element skip ho jata hai.",
+      "english": "Removing items from a list while iterating forward shifts indices left, causing the next element to be skipped."
+    },
+    "fix": {
+      "hinglish": "List comprehension `[x for x in nums if x >= 0]` ya slice copy `for x in nums[:]:` use karo.",
+      "english": "Filter into a new list with a list comprehension or iterate over a shallow copy `nums[:]`."
+    },
+    "example_bad": "nums = [1, -2, -3, 4]\nfor x in nums:\n    if x < 0: nums.remove(x)",
+    "example_good": "nums = [x for x in [1, -2, -3, 4] if x >= 0]",
+    "tags": [
+      "python",
+      "list",
+      "remove",
+      "loop",
+      "skip"
+    ]
+  },
+  {
+    "id": "js-sort-alphabetical-numbers",
+    "title": "JavaScript: Array.sort() Sorts [10, 2] as Strings Instead of Numbers",
+    "language": "JavaScript",
+    "cause": {
+      "hinglish": "Bina compare function ke `arr.sort()` numbers ko string bana kar sort karta hai, isliye `\"10\"` `\"2\"` se pehle aata hai.",
+      "english": "By default `Array.prototype.sort()` converts elements to strings and sorts lexicographically (`\"10\" < \"2\"`)."
+    },
+    "fix": {
+      "hinglish": "Numeric ascending sort ke liye `[...arr].sort((a, b) => a - b)` pass karo.",
+      "english": "Provide a numeric comparator `(a, b) => a - b` (and spread `[...arr]` if you want to avoid mutating the original)."
+    },
+    "example_bad": "console.log([2, 10, 1].sort()); // [1, 10, 2]",
+    "example_good": "console.log([2, 10, 1].sort((a, b) => a - b)); // [1, 2, 10]",
+    "tags": [
+      "javascript",
+      "sort",
+      "array",
+      "numbers",
+      "comparator"
+    ]
+  },
+  {
+    "id": "sql-where-null-equals",
+    "title": "SQL: WHERE col = NULL Returns Zero Rows",
+    "language": "SQL",
+    "cause": {
+      "hinglish": "SQL mein `NULL` koi value nahi balki unknown state hoti hai, isliye `= NULL` aur `!= NULL` hamesha UNKNOWN/false dete hain.",
+      "english": "`NULL` represents an unknown value in SQL; comparisons using `= NULL` or `!= NULL` evaluate to UNKNOWN rather than true."
+    },
+    "fix": {
+      "hinglish": "`IS NULL` ya `IS NOT NULL` use karo (`WHERE email IS NULL`).",
+      "english": "Replace `= NULL` with `IS NULL` and `!= NULL` with `IS NOT NULL`."
+    },
+    "example_bad": "SELECT * FROM users WHERE phone = NULL;",
+    "example_good": "SELECT * FROM users WHERE phone IS NULL;",
+    "tags": [
+      "sql",
+      "null",
+      "is null",
+      "where",
+      "query"
+    ]
   }
 ]

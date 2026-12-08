@@ -135,6 +135,15 @@
                   >
                     English
                   </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-chip-group="tone"
+                    data-chip-value="hindi"
+                    aria-pressed="false"
+                  >
+                    Hindi (हिंदी)
+                  </button>
                 </div>
               </div>
 
@@ -311,6 +320,12 @@
             </div>
 
             <div class="result-actions-grid" role="group" aria-label="Result actions">
+              <button type="button" id="result-test-fix-btn" class="mini-btn result-action-btn result-action-btn--primary" hidden>
+                Test Fix
+              </button>
+              <button type="button" id="result-listen-btn" class="mini-btn result-action-btn" aria-pressed="false" hidden>
+                Listen
+              </button>
               <button type="button" id="result-duck-btn" class="mini-btn result-action-btn" aria-label="Discuss bug in Rubber Duck chat">
                 Ask Duck
               </button>
@@ -626,6 +641,8 @@
               Saved offline automatically after every explanation. Tap any item to reopen or swipe left to delete.
             </p>
 
+            <div id="history-insights" class="history-insights" hidden></div>
+
             <div id="history-clear-confirm" class="confirm-box" role="alertdialog" aria-labelledby="history-confirm-text" hidden>
               <p id="history-confirm-text" class="confirm-box__text">Saari history delete karni hai?</p>
               <div class="confirm-box__actions">
@@ -776,6 +793,7 @@
           <p class="diff-modal__summary text-muted no-margin">Talk through your bug step by step</p>
         </div>
         <div class="code-panel__actions">
+          <button type="button" id="duck-listen-btn" class="mini-btn" aria-pressed="false" hidden>Listen</button>
           <button type="button" id="duck-clear-btn" class="mini-btn">Clear</button>
           <button type="button" id="duck-modal-close" class="mini-btn" aria-label="Close Rubber Duck chat">Close</button>
         </div>
@@ -828,6 +846,14 @@
 
       <div class="challenge-modal__body">
         <pre id="challenge-code" class="code-block challenge-code" tabindex="0"></pre>
+        <div id="challenge-live-wrap" class="challenge-live-wrap" hidden>
+          <label for="challenge-editor" class="input-label">Fix the broken code below &amp; test live:</label>
+          <textarea id="challenge-editor" class="code-textarea challenge-editor" spellcheck="false"></textarea>
+          <div class="action-row" style="margin-top: 8px;">
+            <button type="button" id="challenge-verify-btn" class="btn btn--primary btn--sm">Run &amp; Verify Fix</button>
+          </div>
+          <pre id="challenge-live-out" class="code-block challenge-live-out" hidden></pre>
+        </div>
         <div id="challenge-options" class="challenge-options" role="group" aria-label="Bug options"></div>
         <div id="challenge-feedback" class="feedback-banner feedback-banner--success" role="status" aria-live="polite" hidden></div>
 

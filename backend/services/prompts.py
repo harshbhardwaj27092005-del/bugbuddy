@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-LangMode = Literal["hinglish", "english"]
+LangMode = Literal["hinglish", "english", "hindi"]
 LevelMode = Literal["beginner", "pro"]
 
 
@@ -14,6 +14,12 @@ def build_system_prompt(lang_mode: LangMode, level: LevelMode) -> str:
             "`diff_summary`, `how_to_avoid`) in friendly, natural Hinglish: simple Roman Hindi "
             "mixed with common English coding words (like variable, loop, function, syntax, index). "
             "Do NOT use Devanagari script."
+        )
+    elif lang_mode == "hindi":
+        lang_instruction = (
+            "Write all explanation fields (`what_happened`, `why_happened`, `fix_explanation`, "
+            "`diff_summary`, `how_to_avoid`) in simple, friendly Hindi (Devanagari script — सरल हिंदी), "
+            "keeping standard English programming keywords like variable, loop, function, SyntaxError clean."
         )
     else:
         lang_instruction = (

@@ -2233,3 +2233,50 @@ p {
     display: none !important;
   }
 }
+
+.result-action-btn--primary {
+  background: var(--accent-green-soft);
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  font-weight: 700;
+}
+
+.history-insights {
+  margin-top: var(--space-3);
+  padding: 10px 12px;
+  border-radius: var(--radius-btn);
+  border: 1px solid rgba(182, 240, 74, 0.35);
+  background: var(--accent-green-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-insights__summary {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.history-insights__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.challenge-live-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.challenge-editor {
+  min-height: 140px;
+  font-size: 0.84rem;
+}
+
+.challenge-live-out {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+}

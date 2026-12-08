@@ -159,10 +159,44 @@
     });
   }
 
+  function classifyErrorPattern(entry) {
+    const res = entry && entry.result ? entry.result : {};
+    const hay = `${res.what_happened || ''} ${res.why_happened || ''} ${res.diff_summary || ''} ${entry && entry.code ? entry.code : ''}`.toLowerCase();
+    if (/zerodivision|divide by zero|zero/.test(hay)) return 'Zero Division';
+    if (/indexerror|out of range|out of bounds|off-by-one/.test(hay)) return 'Index / Bounds';
+    if (/syntaxerror|indentation|colon|semicolon|expected/.test(hay)) return 'Syntax / Typo';
+    if (/nullpointer|undefined|is null|typeerror|referenceerror/.test(hay)) return 'Null / Type Error';
+    if (/loop|infinite|recursion|while/.test(hay)) return 'Loop / Logic';
+    return 'General Bug';
+  }
+
+  function computeBugPatterns(items) {
+    const rows = Array.isArray(items) ? items : [];
+    const langCounts = {};
+    const patternCounts = {};
+
+    rows.forEach((entry) => {
+      const lang = String((entry && (entry.language || (entry.result && entry.result.detected_language))) || 'Code').trim() || 'Code';
+      langCounts[lang] = (langCounts[lang] || 0) + 1;
+      const pat = classifyErrorPattern(entry);
+      patternCounts[pat] = (patternCounts[pat] || 0) + 1;
+    });
+
+    const sortedLangs = Object.entries(langCounts).sort((a, b) => b[1] - a[1]);
+    const sortedPatterns = Object.entries(patternCounts).sort((a, b) => b[1] - a[1]);
+    return {
+      total: rows.length,
+      topLanguage: sortedLangs[0] || null,
+      topPattern: sortedPatterns[0] || null,
+      languages: sortedLangs.slice(0, 4)
+    };
+  }
+
   function init() {
     const { db, state } = global.BugBuddy;
 
     const historyListEl = document.getElementById('history-cards-list');
+    const historyInsightsEl = document.getElementById('history-insights');
     const historyClearBtn = document.getElementById('history-clear-btn');
     const historyConfirmBox = document.getElementById('history-clear-confirm');
     const historyConfirmYes = document.getElementById('history-clear-yes');
@@ -193,10 +227,45 @@
       });
     }
 
+    function renderInsights(items) {
+      if (!historyInsightsEl) return;
+      if (!items || items.length === 0) {
+        historyInsightsEl.hidden = true;
+        historyInsightsEl.textContent = '';
+        return;
+      }
+      const stats = computeBugPatterns(items);
+      const tone = getTone();
+      historyInsightsEl.textContent = '';
+
+      const summary = document.createElement('p');
+      summary.className = 'history-insights__summary no-margin';
+      const topLangText = stats.topLanguage ? `${stats.topLanguage[0]} (${stats.topLanguage[1]})` : '—';
+      const topPatText = stats.topPattern ? `${stats.topPattern[0]} (${stats.topPattern[1]})` : '—';
+      summary.textContent = tone === 'english'
+        ? `Top bug stats (${stats.total} logged): Language ${topLangText} • Common pattern: ${topPatText}`
+        : `Aapke Bug Patterns (${stats.total} debugged): Top Language ${topLangText} • Common Trap: ${topPatText}`;
+
+      const chips = document.createElement('div');
+      chips.className = 'history-insights__chips';
+      stats.languages.forEach(([lang, cnt]) => {
+        const pill = document.createElement('span');
+        pill.className = 'status-pill status-pill--info';
+        pill.textContent = `${lang}: ${cnt}`;
+        chips.appendChild(pill);
+      });
+
+      historyInsightsEl.appendChild(summary);
+      historyInsightsEl.appendChild(chips);
+      historyInsightsEl.hidden = false;
+    }
+
     async function renderHistory() {
       if (!historyListEl) return;
       const items = await db.list('history');
       const tone = getTone();
+
+      renderInsights(items);
 
       if (historyClearBtn) {
         historyClearBtn.hidden = items.length === 0;
@@ -311,6 +380,7 @@
     },
     renderSaved() {
       return controller ? controller.renderSaved() : Promise.resolve();
-    }
+    },
+    computeBugPatterns
   };
 })(window);

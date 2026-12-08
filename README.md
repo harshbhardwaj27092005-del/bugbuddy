@@ -21,7 +21,7 @@ Built for **BUILD 4 ALL (Dec 2026)** by **Harsh Bhardwaj**.
   - **C/C++/Java/SQL:** Safe notice without server-side untrusted execution.
   - **Auto-Explain Error:** `"Error mila!"` card forwards code + captured error straight to `/api/explain`.
 - **Mobile Coding Keyboard Dock (`Screen 4`):** Uses `interactive-widget=resizes-content` + `visualViewport` (`resize`/`scroll`) to dock a `Tab`, `{ }`, `( )`, `[ ]`, `;`, `< >`, `"`, `=` bar above mobile keyboards without closing focus.
-- **Offline Error Library (`Screen 3`):** `56` curated errors across Python, JavaScript, C, C++, Java, HTML, CSS, and SQL with smart Hinglish keyword + synonym search (e.g. `"mera loop band nahi ho raha"`).
+- **Offline Error Library (`Screen 3`):** `76` curated errors across Python, JavaScript, C, C++, Java, HTML, CSS, and SQL with smart Hinglish keyword + synonym search (e.g. `"mera loop band nahi ho raha"`).
 - **Offline History & Saved (`IndexedDB`):** Auto-saves explanations, reopens offline with zero API calls, supports swipe/button delete, inline `"Clear all"` confirmation, and bookmarks.
 - **Installable PWA & Themes:** Dark default + Light theme (`localStorage` persisted), SVG & PNG (`192`, `512`, maskable `512`, `180` iOS) mascot icons, iOS meta tags, `beforeinstallprompt` `"Install BugBuddy"` button, `sw.js` precaching, and `offline.html`.
 
@@ -56,7 +56,7 @@ bugbuddy/
 │   │   ├── home.js            # Home screen controls & validation
 │   │   └── app.js             # Theme toggle & PWA install bootstrap
 │   ├── data/
-│   │   └── errors.json        # 56 common coding errors (8 languages)
+│   │   └── errors.json        # 76 common coding errors (8 languages)
 │   └── assets/                # icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
 ├── backend/
 │   ├── main.py                # FastAPI app, CORS, security headers, /api/health

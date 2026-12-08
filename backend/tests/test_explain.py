@@ -160,7 +160,9 @@ def test_parse_json_rejects_empty_text():
 def test_prompts_reflect_hinglish_and_pro_modes():
     hinglish_beginner = build_system_prompt("hinglish", "beginner")
     english_pro = build_system_prompt("english", "pro")
+    hindi_beginner = build_system_prompt("hindi", "beginner")
     assert "Roman Hindi" in hinglish_beginner
+    assert "Devanagari" in hindi_beginner
     assert "beginner" in hinglish_beginner.lower()
     assert "short, direct, and technical" in english_pro
 

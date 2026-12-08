@@ -332,12 +332,13 @@ async def duck_chat_with_ai(
     lang_mode: LangMode,
     level: LevelMode,
 ) -> str:
-    """Socratic Rubber Duck debugging reply in Hinglish or English."""
-    tone_note = (
-        "Reply in friendly, simple Hinglish (Roman Hindi + English tech words, no Devanagari)."
-        if lang_mode == "hinglish"
-        else "Reply in friendly, clear English."
-    )
+    """Socratic Rubber Duck debugging reply in Hinglish, Hindi, or English."""
+    if lang_mode == "hinglish":
+        tone_note = "Reply in friendly, simple Hinglish (Roman Hindi + English tech words, no Devanagari)."
+    elif lang_mode == "hindi":
+        tone_note = "Reply in friendly, simple Hindi (Devanagari script) keeping standard coding keywords in English."
+    else:
+        tone_note = "Reply in friendly, clear English."
     depth_note = (
         "Keep it beginner-friendly with no heavy jargon."
         if level == "beginner"

@@ -41,11 +41,76 @@
       fixedView: 'Fixed code',
       exampleFix: 'Example fix',
       compareDiff: 'Compare diff',
+      testFix: 'Test Fix',
+      listen: 'Listen',
+      stopAudio: 'Stop Audio',
       originalLabel: 'Your input',
       originalErrorLabel: 'Original error / input',
       exampleNote: 'You pasted an error message, so this is a complete example fix rather than a direct line patch:'
+    },
+    hindi: {
+      what: 'क्या हुआ?',
+      why: 'क्यों हुआ?',
+      fix: 'कैसे ठीक करें?',
+      avoid: 'आगे से कैसे बचें?',
+      back: 'वापस',
+      save: 'सेव',
+      saved: 'सेव्ड',
+      copyFix: 'Copy fix',
+      copyCode: 'Copy',
+      copied: 'Copied!',
+      diffView: 'Diff view',
+      fixedView: 'Fixed code',
+      exampleFix: 'उदाहरण सुधार',
+      compareDiff: 'Compare diff',
+      testFix: 'Test Fix',
+      listen: 'सुनें (Listen)',
+      stopAudio: 'रोकें (Stop)',
+      originalLabel: 'आपका कोड',
+      originalErrorLabel: 'मूल एरर / इनपुट',
+      exampleNote: 'आपने एरर मैसेज दिया था, इसलिए यह सीधा पैच नहीं बल्कि एक पूरा उदाहरण सुधार है:'
     }
   };
+
+  function resolveTitles(tone) {
+    return TITLES[tone] || TITLES.hinglish;
+  }
+
+  function mapDetectedLangToRunner(detectedLang, hintLang) {
+    const raw = `${detectedLang || ''} ${hintLang || ''}`.toLowerCase();
+    if (raw.includes('python') || raw === 'py') return 'python';
+    if (raw.includes('javascript') || raw.includes('node') || /\bjs\b/.test(raw)) return 'javascript';
+    if (raw.includes('html') || raw.includes('css')) return 'htmlcss';
+    return '';
+  }
+
+  function createSpeechHelper() {
+    function isSupported() {
+      return Boolean(global.speechSynthesis && typeof global.SpeechSynthesisUtterance === 'function');
+    }
+    function stop() {
+      if (!isSupported()) return;
+      try {
+        global.speechSynthesis.cancel();
+      } catch (_err) {}
+    }
+    function speak(text, tone, onDone) {
+      if (!isSupported() || !text) return false;
+      stop();
+      try {
+        const utt = new global.SpeechSynthesisUtterance(String(text));
+        utt.lang = tone === 'hindi' ? 'hi-IN' : 'en-IN';
+        utt.rate = 0.98;
+        utt.onend = () => { if (onDone) onDone(); };
+        utt.onerror = () => { if (onDone) onDone(); };
+        global.speechSynthesis.speak(utt);
+        return true;
+      } catch (_err) {
+        return false;
+      }
+    }
+    return { isSupported, speak, stop };
+  }
 
   /**
    * Compute a clean line-by-line LCS diff between original input and fixed code.
@@ -454,11 +519,13 @@
     if (!currentEntry) return;
 
     const { data, requestPayload, id, isSaved } = currentEntry;
-    const tone = requestPayload.lang_mode === 'english' ? 'english' : 'hinglish';
-    const copyLabels = TITLES[tone];
+    const tone = requestPayload.lang_mode || 'hinglish';
+    const copyLabels = resolveTitles(tone);
 
     const backBtn = document.getElementById('result-back-btn');
     const saveBtn = document.getElementById('result-save-btn');
+    const testFixBtn = document.getElementById('result-test-fix-btn');
+    const listenBtn = document.getElementById('result-listen-btn');
     const metaEl = document.getElementById('result-meta');
     const whatTitleEl = document.getElementById('result-what-title');
     const whatBodyEl = document.getElementById('result-what-body');
@@ -493,10 +560,22 @@
       saveBtn.classList.toggle('chip--active', Boolean(isSaved));
     }
 
-    const toneLabel = tone === 'english' ? 'English' : 'Hinglish';
+    const toneLabel = tone === 'english' ? 'English' : (tone === 'hindi' ? 'Hindi' : 'Hinglish');
     const levelLabel = requestPayload.level === 'pro' ? 'Pro' : 'Beginner';
     if (metaEl) {
       metaEl.textContent = `${data.detected_language || 'Code'} detected / ${toneLabel} / ${levelLabel}`;
+    }
+
+    if (testFixBtn) {
+      const runnableLang = mapDetectedLangToRunner(data.detected_language, requestPayload.language);
+      testFixBtn.hidden = !(runnableLang && String(data.fixed_code || '').trim());
+      testFixBtn.textContent = copyLabels.testFix || 'Test Fix';
+    }
+    if (listenBtn) {
+      const speech = global.BugBuddy.speech;
+      listenBtn.hidden = !(speech && speech.isSupported());
+      listenBtn.textContent = copyLabels.listen || 'Listen';
+      listenBtn.setAttribute('aria-pressed', 'false');
     }
 
     // Strict textContent assignment everywhere (no raw innerHTML!)
@@ -558,8 +637,62 @@
   function init() {
     const backBtn = document.getElementById('result-back-btn');
     const saveBtn = document.getElementById('result-save-btn');
+    const testFixBtn = document.getElementById('result-test-fix-btn');
+    const listenBtn = document.getElementById('result-listen-btn');
     const shareBtn = document.getElementById('result-share-btn');
     const duckBtn = document.getElementById('result-duck-btn');
+
+    const speech = createSpeechHelper();
+    global.BugBuddy.speech = speech;
+    let isReadingResult = false;
+
+    function resetListenBtn() {
+      isReadingResult = false;
+      if (listenBtn) {
+        const tone = (currentEntry && currentEntry.requestPayload && currentEntry.requestPayload.lang_mode) || 'hinglish';
+        listenBtn.textContent = (resolveTitles(tone).listen) || 'Listen';
+        listenBtn.setAttribute('aria-pressed', 'false');
+      }
+    }
+
+    if (testFixBtn) {
+      testFixBtn.addEventListener('click', () => {
+        if (!currentEntry || !global.BugBuddy.runner) return;
+        speech.stop();
+        resetListenBtn();
+        const fixedCode = (currentEntry.data && currentEntry.data.fixed_code) || '';
+        const runLang = mapDetectedLangToRunner(
+          currentEntry.data && currentEntry.data.detected_language,
+          currentEntry.requestPayload && currentEntry.requestPayload.language
+        );
+        if (!fixedCode || !runLang) return;
+        global.BugBuddy.runner.run({
+          code: fixedCode,
+          language: runLang,
+          lang_mode: (currentEntry.requestPayload && currentEntry.requestPayload.lang_mode) || 'hinglish',
+          level: (currentEntry.requestPayload && currentEntry.requestPayload.level) || 'beginner'
+        });
+      });
+    }
+
+    if (listenBtn) {
+      listenBtn.addEventListener('click', () => {
+        if (!currentEntry) return;
+        if (isReadingResult) {
+          speech.stop();
+          resetListenBtn();
+          return;
+        }
+        const tone = (currentEntry.requestPayload && currentEntry.requestPayload.lang_mode) || 'hinglish';
+        const d = currentEntry.data || {};
+        const script = [d.what_happened, d.why_happened, d.fix_explanation, d.how_to_avoid].filter(Boolean).join('. ');
+        if (speech.speak(script, tone, resetListenBtn)) {
+          isReadingResult = true;
+          listenBtn.textContent = (resolveTitles(tone).stopAudio) || 'Stop Audio';
+          listenBtn.setAttribute('aria-pressed', 'true');
+        }
+      });
+    }
     const exportMdBtn = document.getElementById('result-export-md-btn');
     const exportPdfBtn = document.getElementById('result-export-pdf-btn');
     const copyFixBtn = document.getElementById('result-copy-fix-btn');
@@ -589,6 +722,8 @@
 
     if (backBtn) {
       backBtn.addEventListener('click', () => {
+        speech.stop();
+        resetListenBtn();
         global.BugBuddy.router.navigate('home');
       });
     }
@@ -621,8 +756,8 @@
     if (copyFixBtn) {
       copyFixBtn.addEventListener('click', () => {
         if (!currentEntry) return;
-        const tone = currentEntry.requestPayload.lang_mode === 'english' ? 'english' : 'hinglish';
-        const labels = TITLES[tone];
+        const tone = currentEntry.requestPayload.lang_mode || 'hinglish';
+        const labels = resolveTitles(tone);
         copyTextSafe(currentEntry.data.fixed_code || '', copyFixBtn, labels.copyFix, labels.copied);
       });
     }
@@ -630,8 +765,8 @@
     if (copyOrigBtn) {
       copyOrigBtn.addEventListener('click', () => {
         if (!currentEntry) return;
-        const tone = currentEntry.requestPayload.lang_mode === 'english' ? 'english' : 'hinglish';
-        const labels = TITLES[tone];
+        const tone = currentEntry.requestPayload.lang_mode || 'hinglish';
+        const labels = resolveTitles(tone);
         copyTextSafe(currentEntry.requestPayload.code || '', copyOrigBtn, labels.copyCode, labels.copied);
       });
     }
@@ -827,6 +962,8 @@
     decodeShareHash,
     loadFromShareHash,
     isExampleFixInsteadOfPatch,
+    resolveTitles,
+    mapDetectedLangToRunner,
     getCurrent: () => currentEntry
   };
 })(window);
