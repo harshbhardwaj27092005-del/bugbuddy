@@ -12,14 +12,12 @@ from services.prompts import LangMode, LevelMode, build_system_prompt, build_use
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 GEMINI_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-DEFAULT_GEMINI_MODEL = "gemini-3.6-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_FALLBACK_MODELS = (
-    "gemini-3.8-flash",
-    "gemini-3.6-flash",
     "gemini-3.5-flash-lite",
-    "gemini-3-flash-preview",
     "gemini-flash-latest",
-    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-3-flash-preview",
     "gemini-2.0-flash",
 )
 _EXCLUDED_GEMINI_TOKENS = (
@@ -128,13 +126,13 @@ def _is_usable_text_gemini_model(model_id: str) -> bool:
 
 
 def _gemini_model_priority(model_id: str) -> tuple:
-    """Sort key preferring newer stable Flash models over Lite/Preview/Pro variants."""
+    """Sort key preferring fast stable Flash-Lite / Flash-Latest models over slower preview/Pro variants."""
     low = model_id.lower()
     ver_match = re.search(r"(\d+(?:\.\d+)?)", low)
     ver = float(ver_match.group(1)) if ver_match else 0.0
-    tier = 2 if "flash" in low and "lite" not in low else (1 if "flash" in low else 0)
     stable = 0 if ("preview" in low or "exp" in low) else 1
-    return (tier, stable, ver)
+    fast_tier = 3 if "flash-lite" in low else (2 if "flash-latest" in low else (1 if "flash" in low else 0))
+    return (stable, fast_tier, ver)
 
 
 async def _discover_gemini_models(client: httpx.AsyncClient, api_key: str) -> List[str]:
@@ -171,7 +169,8 @@ async def _call_gemini(
     system_prompt: str,
     user_prompt: str,
     json_mode: bool = True,
-) -> str:
+    exclude_models: set[str] | None = None,
+) -> tuple[str, str]:
     headers = {
         "x-goog-api-key": api_key,
         "content-type": "application/json",
@@ -190,33 +189,58 @@ async def _call_gemini(
     }
 
     cache_key = f"{api_key[:8]}:{model}"
+    skip = set(exclude_models or ())
     active_model = _RESOLVED_GEMINI_MODEL.get(cache_key, model)
+    if active_model in skip:
+        active_model = next((m for m in GEMINI_FALLBACK_MODELS if m not in skip), active_model)
 
-    try:
-        async with httpx.AsyncClient(timeout=25.0) as client:
-            resp = await client.post(
-                GEMINI_URL_TEMPLATE.format(model=active_model),
-                headers=headers,
-                json=payload,
-            )
-            if resp.status_code == 404:
+    last_resp = None
+    last_exc: Exception | None = None
+    used_model = active_model
+
+    async with httpx.AsyncClient(timeout=18.0) as client:
+        discovered: List[str] = []
+        tried: list[str] = []
+
+        async def try_model(target_model: str):
+            nonlocal last_resp, last_exc, used_model
+            used_model = target_model
+            tried.append(target_model)
+            try:
+                resp = await client.post(
+                    GEMINI_URL_TEMPLATE.format(model=target_model),
+                    headers=headers,
+                    json=payload,
+                )
+                last_resp = resp
+                last_exc = None
+                return resp
+            except httpx.TimeoutException as exc:
+                last_exc = exc
+                return None
+            except httpx.RequestError as exc:
+                raise AIServiceError(502, "Could not reach Gemini AI service right now.") from exc
+
+        resp = await try_model(active_model)
+        should_fallback = (resp is None) or (resp.status_code in (404, 429, 503))
+        if should_fallback:
+            _RESOLVED_GEMINI_MODEL.pop(cache_key, None)
+            if resp is not None and resp.status_code == 404:
                 discovered = await _discover_gemini_models(client, api_key)
-                candidates = list(dict.fromkeys([*discovered, *GEMINI_FALLBACK_MODELS]))
-                for candidate in [c for c in candidates if c != active_model][:8]:
-                    resp = await client.post(
-                        GEMINI_URL_TEMPLATE.format(model=candidate),
-                        headers=headers,
-                        json=payload,
-                    )
-                    if resp.status_code != 404:
-                        if resp.status_code < 400:
-                            _RESOLVED_GEMINI_MODEL[cache_key] = candidate
-                        break
-    except httpx.TimeoutException as exc:
-        raise AIServiceError(504, "AI server timed out. Please try again shortly.") from exc
-    except httpx.RequestError as exc:
-        raise AIServiceError(502, "Could not reach Gemini AI service right now.") from exc
+            candidates = list(dict.fromkeys([*discovered, *GEMINI_FALLBACK_MODELS]))
+            for candidate in [c for c in candidates if c not in tried and c not in skip][:5]:
+                resp = await try_model(candidate)
+                if resp is not None and resp.status_code < 400:
+                    _RESOLVED_GEMINI_MODEL[cache_key] = candidate
+                    break
+                if resp is not None and resp.status_code not in (404, 429, 503):
+                    break
 
+    if last_resp is None and isinstance(last_exc, httpx.TimeoutException):
+        raise AIServiceError(504, "AI server timed out. Please try again shortly.") from last_exc
+
+    resp = last_resp
+    assert resp is not None
     if resp.status_code in (401, 403) or (resp.status_code == 400 and "api key" in resp.text.lower()):
         raise AIServiceError(502, "Backend Gemini API key is invalid or unauthorized.")
     if resp.status_code == 429:
@@ -224,26 +248,41 @@ async def _call_gemini(
     if resp.status_code >= 400:
         raise AIServiceError(502, f"Gemini service returned status {resp.status_code}.")
 
+    if used_model == active_model and cache_key not in _RESOLVED_GEMINI_MODEL:
+        _RESOLVED_GEMINI_MODEL[cache_key] = used_model
+
     data = resp.json()
     candidates = data.get("candidates") or []
     parts = (candidates[0].get("content", {}).get("parts", [])) if candidates else []
     raw_text = "\n".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
     if not raw_text:
         raise AIServiceError(502, "AI model returned an empty response. Please try again.")
-    return raw_text
+    return raw_text, used_model
 
 
-async def _call_active_model(system_prompt: str, user_prompt: str, json_mode: bool = True) -> str:
+async def _call_active_model(
+    system_prompt: str,
+    user_prompt: str,
+    json_mode: bool = True,
+    exclude_models: set[str] | None = None,
+) -> tuple[str, str]:
     """Route prompt to configured backend provider (Anthropic primary, Gemini fallback)."""
     anthropic_key = _clean_env_key("ANTHROPIC_API_KEY")
     gemini_key = _clean_env_key("GEMINI_API_KEY")
 
     if anthropic_key:
         model = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-20250514").strip() or "claude-sonnet-4-20250514"
-        return await _call_anthropic(anthropic_key, model, system_prompt, user_prompt)
+        return await _call_anthropic(anthropic_key, model, system_prompt, user_prompt), model
     if gemini_key:
         model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
-        return await _call_gemini(gemini_key, model, system_prompt, user_prompt, json_mode=json_mode)
+        return await _call_gemini(
+            gemini_key,
+            model,
+            system_prompt,
+            user_prompt,
+            json_mode=json_mode,
+            exclude_models=exclude_models,
+        )
 
     raise AIServiceError(
         503,
@@ -260,15 +299,30 @@ async def explain_code_with_ai(
     """Generate and strictly parse a BugBuddy explanation using backend-only API credentials."""
     system_prompt = build_system_prompt(lang_mode=lang_mode, level=level)
     user_prompt = build_user_prompt(code=code, language=language)
-    raw_text = await _call_active_model(system_prompt, user_prompt, json_mode=True)
+    raw_text, used_model = await _call_active_model(system_prompt, user_prompt, json_mode=True)
 
     try:
         return parse_explanation_json(raw_text)
-    except AIResponseParseError as exc:
+    except AIResponseParseError as first_exc:
+        # Retry once on another fast fallback model if primary returned truncated/malformed JSON.
+        gemini_key = _clean_env_key("GEMINI_API_KEY")
+        if gemini_key and not _clean_env_key("ANTHROPIC_API_KEY"):
+            cfg_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+            _RESOLVED_GEMINI_MODEL.pop(f"{gemini_key[:8]}:{cfg_model}", None)
+            retry_text, _ = await _call_active_model(
+                system_prompt,
+                user_prompt,
+                json_mode=True,
+                exclude_models={used_model},
+            )
+            try:
+                return parse_explanation_json(retry_text)
+            except AIResponseParseError:
+                pass
         raise AIServiceError(
             502,
             "AI response could not be formatted cleanly. Please try clicking Explain Error again.",
-        ) from exc
+        ) from first_exc
 
 
 async def duck_chat_with_ai(
@@ -301,4 +355,5 @@ async def duck_chat_with_ai(
         convo_lines.append(f"{role_label}: {turn.get('text', '')}")
     convo_lines.append(f"Student: {message}")
 
-    return (await _call_active_model(system_prompt, "\n\n".join(convo_lines), json_mode=False)).strip()
+    reply_text, _ = await _call_active_model(system_prompt, "\n\n".join(convo_lines), json_mode=False)
+    return reply_text.strip()

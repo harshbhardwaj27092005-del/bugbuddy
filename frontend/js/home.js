@@ -42,6 +42,8 @@
     const feedbackEl = document.getElementById('home-feedback');
     const feedbackTextEl = document.getElementById('home-feedback-text');
     const retryBtn = document.getElementById('home-retry-btn');
+    const offlineMatchBtn = document.getElementById('home-offline-match-btn');
+    const sampleButtons = document.querySelectorAll('[data-sample-bug]');
     const actionGuideEl = document.getElementById('action-guide');
     const langSupportNoteEl = document.getElementById('lang-run-support-note');
     const duckSubEl = document.getElementById('home-duck-sub');
@@ -64,6 +66,7 @@
     let activeFeedbackKind = 'info';
     let isExplaining = false;
     let retryCallback = null;
+    let matchedOfflineEntry = null;
 
     const UNSUPPORTED_RUN_LANG_LABELS = {
       cpp: 'C/C++',
@@ -116,7 +119,7 @@
           : 'Run Code: apna code chalao (JS/HTML/Python)  •  Explain Error: error, traceback ya buggy code samjho';
     }
 
-    function setBannerContent(message, kind, onRetry) {
+    function setBannerContent(message, kind, onRetry, offlineEntry) {
       activeFeedbackKind = kind;
       if (feedbackTextEl) {
         feedbackTextEl.textContent = String(message || '');
@@ -124,9 +127,21 @@
         feedbackEl.textContent = String(message || '');
       }
       retryCallback = typeof onRetry === 'function' ? onRetry : null;
+      matchedOfflineEntry = offlineEntry || null;
       if (retryBtn) {
         retryBtn.hidden = !retryCallback;
-        retryBtn.textContent = state.get('tone') === 'english' ? 'Retry' : 'Retry';
+        retryBtn.textContent = 'Retry';
+      }
+      if (offlineMatchBtn) {
+        if (matchedOfflineEntry) {
+          const isEn = state.get('tone') === 'english';
+          offlineMatchBtn.textContent = isEn
+            ? `Offline Fix: ${matchedOfflineEntry.title}`
+            : `Offline Match: ${matchedOfflineEntry.title}`;
+          offlineMatchBtn.hidden = false;
+        } else {
+          offlineMatchBtn.hidden = true;
+        }
       }
       feedbackEl.className = `feedback-banner feedback-banner--${kind}`;
       feedbackEl.hidden = false;
@@ -136,12 +151,12 @@
     function showFeedback(messageKey, kind) {
       const msgs = getMessages(state.get('tone'));
       activeFeedbackKey = messageKey;
-      setBannerContent(msgs[messageKey] || '', kind, null);
+      setBannerContent(msgs[messageKey] || '', kind, null, null);
     }
 
-    function showRawFeedback(rawMessage, kind, onRetry) {
+    function showRawFeedback(rawMessage, kind, onRetry, offlineEntry) {
       activeFeedbackKey = null;
-      setBannerContent(rawMessage, kind, onRetry);
+      setBannerContent(rawMessage, kind, onRetry, offlineEntry);
     }
 
     function setLoading(loading) {
@@ -163,11 +178,37 @@
     function clearFeedback() {
       activeFeedbackKey = null;
       retryCallback = null;
+      matchedOfflineEntry = null;
       feedbackEl.hidden = true;
       if (feedbackTextEl) feedbackTextEl.textContent = '';
       if (retryBtn) retryBtn.hidden = true;
+      if (offlineMatchBtn) offlineMatchBtn.hidden = true;
       textarea.classList.remove('code-textarea--error');
     }
+
+    if (offlineMatchBtn) {
+      offlineMatchBtn.addEventListener('click', () => {
+        if (matchedOfflineEntry && global.BugBuddy.library && typeof global.BugBuddy.library.openEntry === 'function') {
+          global.BugBuddy.library.openEntry(matchedOfflineEntry);
+        }
+      });
+    }
+
+    sampleButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sampleCode = btn.getAttribute('data-sample-code') || '';
+        const sampleLang = btn.getAttribute('data-sample-lang') || 'auto';
+        textarea.value = sampleCode;
+        if (langSelect) {
+          langSelect.value = sampleLang;
+          state.set('language', sampleLang);
+          syncActionGuide();
+        }
+        clearFeedback();
+        updateCounterAndClamp();
+        textarea.focus();
+      });
+    });
 
     if (retryBtn) {
       retryBtn.addEventListener('click', () => {
@@ -399,10 +440,14 @@
         return true;
       } catch (err) {
         setLoading(false);
+        const matches = (global.BugBuddy.library && typeof global.BugBuddy.library.findBestMatches === 'function')
+          ? global.BugBuddy.library.findBestMatches(textarea.value, requestPayload.language, 1)
+          : [];
         showRawFeedback(
           (err && err.message) || getMessages(tone).emptyError,
           'error',
-          handleExplain
+          handleExplain,
+          matches[0] || null
         );
         return false;
       }

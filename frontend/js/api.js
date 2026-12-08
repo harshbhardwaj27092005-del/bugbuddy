@@ -12,12 +12,6 @@
       return global.BUGBUDDY_API_BASE.replace(/\/+$/, '');
     }
 
-    const meta = document.querySelector && document.querySelector('meta[name="bugbuddy-api-base"]');
-    const metaBase = meta && meta.getAttribute('content');
-    if (metaBase && metaBase.trim()) {
-      return metaBase.trim().replace(/\/+$/, '');
-    }
-
     const host = global.location && global.location.hostname;
     if (host === 'localhost') {
       return 'http://localhost:8000';
@@ -25,6 +19,13 @@
     if (host === '127.0.0.1' || !host) {
       return 'http://127.0.0.1:8000';
     }
+
+    const meta = document.querySelector && document.querySelector('meta[name="bugbuddy-api-base"]');
+    const metaBase = meta && meta.getAttribute('content');
+    if (metaBase && metaBase.trim()) {
+      return metaBase.trim().replace(/\/+$/, '');
+    }
+
     return '';
   }
 
@@ -93,8 +94,8 @@
       if (err && err.name === 'AbortError') {
         const timeoutErr = new Error(
           langMode === 'english'
-            ? 'Explanation timed out after 25s. Your input is preserved — tap Retry.'
-            : '25 second mein jawab nahi aaya. Tumhara code/error safe hai — Retry dabao.'
+            ? 'Explanation timed out after 35s. Your input is preserved — tap Retry.'
+            : '35 second mein jawab nahi aaya. Tumhara code/error safe hai — Retry dabao.'
         );
         timeoutErr.isTimeout = true;
         throw timeoutErr;

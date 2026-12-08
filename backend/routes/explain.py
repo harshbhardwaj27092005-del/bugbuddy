@@ -89,7 +89,9 @@ async def enforce_rate_limit(request: Request) -> None:
     """Enforce per-IP rate limiting (20 requests/minute by default)."""
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
-        client_ip = forwarded.split(",")[0].strip()
+        parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+        # Rightmost entry is appended by the edge reverse proxy and cannot be spoofed.
+        client_ip = parts[-1] if parts else "unknown"
     elif request.client and request.client.host:
         client_ip = request.client.host
     else:

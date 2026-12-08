@@ -247,9 +247,16 @@
               </div>
             </div>
 
-            <!-- Inline Validation / Action Feedback (supports Retry button on timeout/failure) -->
+            <div class="chip-row" aria-label="Try quick sample bugs" style="margin-top: 10px;">
+              <button type="button" class="chip" data-sample-bug="py" data-sample-lang="python" data-sample-code="def avg(nums):&#10;    return sum(nums) / len(nums)&#10;print(avg([]))">Py: ZeroDivisionError</button>
+              <button type="button" class="chip" data-sample-bug="js" data-sample-lang="javascript" data-sample-code="const user = null;&#10;console.log(user.name);">JS: TypeError</button>
+              <button type="button" class="chip" data-sample-bug="css" data-sample-lang="htmlcss" data-sample-code=".box {&#10;  justify-content: center;&#10;  align-items: center;&#10;}">CSS: Flex Center</button>
+            </div>
+
+            <!-- Inline Validation / Action Feedback (supports Retry + Offline match buttons) -->
             <div id="home-feedback" class="feedback-banner feedback-banner--info" role="status" aria-live="polite" hidden>
               <span id="home-feedback-text" class="feedback-banner__text"></span>
+              <button type="button" id="home-offline-match-btn" class="mini-btn feedback-retry-btn" hidden>Offline Match</button>
               <button type="button" id="home-retry-btn" class="mini-btn feedback-retry-btn" hidden>Retry</button>
             </div>
 

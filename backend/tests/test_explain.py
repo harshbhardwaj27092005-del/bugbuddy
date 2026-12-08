@@ -438,6 +438,64 @@ def test_gemini_invalid_key_400_returns_friendly_error(monkeypatch):
     assert "AIzaBadKey" not in exc_info.value.message
 
 
+def test_gemini_503_and_timeout_recover_via_fallback(monkeypatch):
+    _RESOLVED_GEMINI_MODEL.clear()
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "AIzaRecoverTestKey777")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash")
+    seen_urls = []
+
+    class FakeResp:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+            self.text = json.dumps(payload)
+
+        def json(self):
+            return self._payload
+
+    class FakeClient:
+        def __init__(self, **_kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return False
+
+        async def post(self, url, headers=None, json=None):
+            seen_urls.append(url)
+            if "gemini-3.5-flash:" in url:
+                return FakeResp(503, {"error": {"message": "Overloaded"}})
+            return FakeResp(
+                200,
+                {"candidates": [{"content": {"parts": [{"text": json_module_dumps(SAMPLE_RESPONSE)}]}}]},
+            )
+
+    json_module_dumps = json.dumps
+    with patch("services.ai_explainer.httpx.AsyncClient", FakeClient):
+        res = _run_coro_sync(explain_code_with_ai("print(x)", "python", "hinglish", "beginner"))
+
+    _RESOLVED_GEMINI_MODEL.clear()
+    assert res == SAMPLE_RESPONSE
+    assert len(seen_urls) == 2 and "gemini-3.5-flash-lite" in seen_urls[1]
+
+
+def test_rate_limiter_uses_rightmost_xff_ip():
+    rate_limiter.reset()
+    for idx in range(20):
+        resp = asyncio_or_sync_post_with_xff(f"10.0.0.{idx}, 198.51.100.7")
+        assert resp.status_code == 200 or resp.status_code == 503
+    blocked = asyncio_or_sync_post_with_xff("10.0.0.99, 198.51.100.7")
+    assert blocked.status_code == 429
+    rate_limiter.reset()
+
+
+def asyncio_or_sync_post_with_xff(xff_val: str):
+    return request("POST", "/api/explain", json_body={"code": "print(1)", "language": "python"}, headers={"X-Forwarded-For": xff_val})
+
+
 def test_unconfigured_keys_return_friendly_503(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "your_anthropic_api_key_here")
     monkeypatch.setenv("GEMINI_API_KEY", "")

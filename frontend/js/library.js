@@ -447,6 +447,29 @@
 
     return {
       ensureLoaded,
+      findMatches(rawQuery, langHint, limit) {
+        if (!isLoaded || !allErrors.length) return [];
+        const langMap = { python: 'Python', javascript: 'JavaScript', cpp: 'C', htmlcss: 'HTML', java: 'Java', sql: 'SQL' };
+        const poolFilter = langHint && langMap[langHint] ? langMap[langHint] : 'All';
+        let matches = searchErrors(allErrors, rawQuery, poolFilter);
+        if (matches.length === 0 && poolFilter !== 'All') {
+          matches = searchErrors(allErrors, rawQuery, 'All');
+        }
+        return matches.slice(0, limit || 2);
+      },
+      async openEntry(entry) {
+        await ensureLoaded();
+        const found = entry && entry.id ? (allErrors.find((e) => e.id === entry.id) || entry) : null;
+        if (!found) return;
+        currentDetailEntry = found;
+        if (global.BugBuddy.router) {
+          global.BugBuddy.router.navigate('library');
+        } else {
+          global.location.hash = '#library';
+        }
+        renderDetail();
+        global.scrollTo(0, 0);
+      },
       async refresh() {
         await syncSavedCache();
         if (currentDetailEntry) {
@@ -468,6 +491,12 @@
     },
     refresh() {
       if (controller) controller.refresh();
+    },
+    findBestMatches(rawQuery, langHint, limit) {
+      return controller ? controller.findMatches(rawQuery, langHint, limit) : [];
+    },
+    openEntry(entry) {
+      return controller ? controller.openEntry(entry) : Promise.resolve();
     },
     searchErrors,
     expandQueryTokens
