@@ -246,9 +246,10 @@ runTest('challenge.js & runner.js verify live JS code-fix challenges, loop guard
   assert.strictEqual(badges.find((b) => b.id === 'first-fix').unlocked, true);
 });
 
-runTest('index.html and sw.js include all Option A UI elements and bugbuddy-v7 cache', () => {
+runTest('index.html, sw.js, and dist pyodide-worker preserve required markup and Python indentation', () => {
   const html = fs.readFileSync(path.join(FRONTEND, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(FRONTEND, 'sw.js'), 'utf8');
+  const workerDist = fs.readFileSync(path.join(FRONTEND, 'dist', 'js', 'pyodide-worker.js'), 'utf8');
 
   [
     'data-chip-value="hindi"',
@@ -263,7 +264,8 @@ runTest('index.html and sw.js include all Option A UI elements and bugbuddy-v7 c
     assert.ok(html.includes(token), `Missing token in index.html: ${token}`);
   });
 
-  assert.ok(sw.includes("const CACHE_VERSION = 'bugbuddy-v7';"), 'sw.js must use bugbuddy-v7');
+  assert.ok(sw.includes("const CACHE_VERSION = 'bugbuddy-v8';"), 'sw.js must use bugbuddy-v8');
+  assert.ok(workerDist.includes('\n    _compiled = compile('), 'dist pyodide-worker.js must preserve Python try/except indentation');
 });
 
 console.log('ALL_FRONTEND_FLOW_TESTS_PASSED');

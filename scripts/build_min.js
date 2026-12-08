@@ -30,6 +30,7 @@ function minifyJs(jsText) {
   const n = jsText.length;
   let state = 'code'; // code | single | double | template | lineComment | blockComment | regex
   let prevNonSpace = '';
+  let atLineStart = true;
 
   const REGEX_PRECEDERS = new Set(['(', '[', '{', ',', ';', ':', '=', '!', '?', '&', '|', '+', '-', '*', '%', '~', '^', '\n', '']);
 
@@ -38,10 +39,24 @@ function minifyJs(jsText) {
     const next = jsText[i + 1] || '';
 
     if (state === 'code') {
-      if (ch === "'" || ch === '"' || ch === '`') {
+      if (ch === '\r') {
+        i++;
+      } else if ((ch === ' ' || ch === '\t') && atLineStart) {
+        i++;
+      } else if (ch === '\n') {
+        if (!atLineStart) {
+          out += '\n';
+          if (prevNonSpace !== ';' && prevNonSpace !== '{' && prevNonSpace !== '}') {
+            prevNonSpace = '\n';
+          }
+          atLineStart = true;
+        }
+        i++;
+      } else if (ch === "'" || ch === '"' || ch === '`') {
         state = ch === "'" ? 'single' : ch === '"' ? 'double' : 'template';
         out += ch;
         prevNonSpace = ch;
+        atLineStart = false;
         i++;
       } else if (ch === '/' && next === '/') {
         state = 'lineComment';
@@ -53,12 +68,13 @@ function minifyJs(jsText) {
         state = 'regex';
         out += ch;
         prevNonSpace = ch;
+        atLineStart = false;
         i++;
       } else {
         out += ch;
-        if (!/\s/.test(ch)) prevNonSpace = ch;
-        else if (ch === '\n' && prevNonSpace !== ';' && prevNonSpace !== '{' && prevNonSpace !== '}') {
-          prevNonSpace = '\n';
+        if (!/\s/.test(ch)) {
+          prevNonSpace = ch;
+          atLineStart = false;
         }
         i++;
       }
@@ -71,6 +87,7 @@ function minifyJs(jsText) {
         state = 'code';
         out += ch;
         prevNonSpace = quote;
+        atLineStart = false;
         i++;
       } else {
         out += ch;
@@ -84,6 +101,7 @@ function minifyJs(jsText) {
         state = 'code';
         out += ch;
         prevNonSpace = '/';
+        atLineStart = false;
         i++;
       } else {
         out += ch;
@@ -92,7 +110,13 @@ function minifyJs(jsText) {
     } else if (state === 'lineComment') {
       if (ch === '\n') {
         state = 'code';
-        out += '\n';
+        if (!atLineStart) {
+          out += '\n';
+          if (prevNonSpace !== ';' && prevNonSpace !== '{' && prevNonSpace !== '}') {
+            prevNonSpace = '\n';
+          }
+          atLineStart = true;
+        }
         i++;
       } else {
         i++;
@@ -100,7 +124,7 @@ function minifyJs(jsText) {
     } else if (state === 'blockComment') {
       if (ch === '*' && next === '/') {
         state = 'code';
-        out += ' ';
+        if (!atLineStart) out += ' ';
         i += 2;
       } else {
         i++;
@@ -108,11 +132,7 @@ function minifyJs(jsText) {
     }
   }
 
-  return out
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .join('\n');
+  return out.trim();
 }
 
 function copyDirSync(fromDir, toDir, filterFn) {
